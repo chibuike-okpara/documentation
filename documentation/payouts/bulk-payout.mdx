@@ -3,8 +3,6 @@ title: "Bulk payouts"
 sidebarTitle: "Bulk payouts"
 ---
 
-## What is a bulk payout?
-
 A bulk payout means you send money to many people at once. You give us one list. We pay everyone on the list for you.
 
 You can use it to:
@@ -18,8 +16,8 @@ You can use it to:
 
 <Steps>
   <Step title="You send us a list">
-    Each item on the list has an amount, a network (Wave or Afrimoney), a name,
-    and an account number.
+    Each item on the list has an amount, a network (a payout channel `code`), a
+    name, and an account number.
   </Step>
   <Step title="We take the money from your balance">
     We take the full amount for the whole list, plus fees, from your payout
@@ -37,6 +35,34 @@ You can use it to:
 
 <Note>Each payout must be at least **GMD 10**.</Note>
 
+## Picking networks
+
+`network` is the `code` of a payout channel, the same as a single payout. Don't hard-code channel codes in your list. Load them from the API and store the `code` your users pick. Bulk payouts can go to any payout channel, mobile money or bank.
+
+```bash cURL
+curl "https://api.modempay.com/v1/transfers/payout-channels" \
+  -H "Authorization: Bearer sk_test_..."
+```
+
+Here is a recent snapshot of the payout channels. This is a **sample only**, always use the codes the API returns.
+
+| code   | name              | type           | country |
+| ------ | ----------------- | -------------- | ------- |
+| `1001` | Wave Mobile Money | `mobile_money` | `gm`    |
+| `1002` | Afrimoney         | `mobile_money` | `gm`    |
+| `2007` | Ecobank Gambia    | `bank`         | `gm`    |
+| `2006` | Trust Bank Ltd    | `bank`         | `gm`    |
+| `2005` | GT Bank           | `bank`         | `gm`    |
+| `2004` | Zenith Bank       | `bank`         | `gm`    |
+
+The `type` tells you whether a channel is a mobile money wallet or a bank. Only channels that are switched on right now are returned, so load the list before you build a batch.
+
+<Warning>
+  Bank channels may appear in the payout channels list before bank payouts are
+  fully open. Check that the channel's `code` is in the list before letting
+  users send to it.
+</Warning>
+
 ## Send a bulk payout
 
 Send a `POST` request with your list.
@@ -48,23 +74,23 @@ const bulkPayout = await modempay.transfers.bulkPayout({
   payouts: [
     {
       amount: 1000,
-      network: "wave",
+      network: "1001",
       beneficiary_name: "Fatoumata Sanyang",
       account_number: "7900123",
       currency: "GMD",
     },
     {
       amount: 2500,
-      network: "afrimoney",
+      network: "1002",
       beneficiary_name: "Ebrima Jobe",
       account_number: "2100456",
       currency: "GMD",
     },
     {
       amount: 500,
-      network: "wave",
+      network: "2007",
       beneficiary_name: "Isatou Ceesay",
-      account_number: "5600879",
+      account_number: "6240000000",
       currency: "GMD",
     },
   ],
@@ -80,23 +106,23 @@ curl -X POST https://api.modempay.com/v1/transfers/bulk-transfers \
     "payouts": [
       {
         "amount": 1000,
-        "network": "wave",
+        "network": "1001",
         "beneficiary_name": "Fatoumata Sanyang",
         "account_number": "7900123",
         "currency": "GMD"
       },
       {
         "amount": 2500,
-        "network": "afrimoney",
+        "network": "1002",
         "beneficiary_name": "Ebrima Jobe",
         "account_number": "2100456",
         "currency": "GMD"
       },
       {
         "amount": 500,
-        "network": "wave",
+        "network": "2007",
         "beneficiary_name": "Isatou Ceesay",
-        "account_number": "5600879",
+        "account_number": "6240000000",
         "currency": "GMD"
       }
     ],
@@ -116,13 +142,15 @@ curl -X POST https://api.modempay.com/v1/transfers/bulk-transfers \
       How much money to send. At least 10 GMD.
     </ParamField>
     <ParamField body="network" type="string" required>
-      Where the money goes. Use `wave` or `afrimoney`.
+      The payout channel `code`, like `1001` for Wave or `2007` for Ecobank
+      Gambia. Load it from
+      [Payout channels](/documentation/payouts/payout-channels).
     </ParamField>
     <ParamField body="beneficiary_name" type="string" required>
-      The full name of the person getting the money.
+      The full name of the person or account holder. At least 3 characters.
     </ParamField>
     <ParamField body="account_number" type="string" required>
-      The person's mobile money number. 7 digits.
+      The wallet number or bank account number. At least 7 digits.
     </ParamField>
     <ParamField body="currency" type="string" required>
       Always `GMD`.
@@ -130,8 +158,8 @@ curl -X POST https://api.modempay.com/v1/transfers/bulk-transfers \
   </Expandable>
 </ParamField>
 
-<ParamField body="batch_reference" type="string" required>
-  Your own name for this list. Use a name you will remember, like
+<ParamField body="batch_reference" type="string">
+  Optional. Your own name for this list. Use a name you will remember, like
   `salaries-july-2026`.
 </ParamField>
 
@@ -257,5 +285,6 @@ Need to refund many people, for example after a cancelled event? Put all the ref
 
 - **Check your balance first.** Your payout balance must cover the full list plus fees. If it is not enough, we reject the whole list.
 - **One bad item stops the list.** We check every item before we start. If one item has a wrong account number or an amount below 10 GMD, we reject the whole list and send nothing. Fix the item and try again.
+- **Currency must match your account.** Every payout's `currency` must be `GMD` (your business currency), or the whole list is rejected.
 - **Failed payouts are refunded.** If a payout fails while we are sending it, the money goes back to your balance. You do not lose it.
 - **Check any time.** You do not have to wait for the callback. Just call the check endpoint and compare `progress` with `count`.

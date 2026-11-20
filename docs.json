@@ -68,10 +68,11 @@
             "pages": [
               "documentation/payouts/overview",
               "documentation/payouts/mobile-money",
+              "documentation/payouts/bank",
               "documentation/payouts/bulk-payout",
+              "documentation/payouts/payout-channels",
               "documentation/payouts/fees",
               "documentation/payouts/daily-limits",
-              "documentation/payouts/payout-channels",
               "documentation/payouts/reversals"
             ]
           },

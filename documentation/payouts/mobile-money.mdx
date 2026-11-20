@@ -1,49 +1,73 @@
 ---
 title: "Send a mobile money payout"
 sidebarTitle: "Mobile money"
-description: "Send money from your balance to a Wave or Afrimoney wallet."
+description: "Send money from your balance to a mobile money wallet."
 ---
 
 ## What to send
 
-| Field | Required | What it is |
-| --- | --- | --- |
-| `amount` | Yes | How much to send, in GMD. At least 10. |
-| `currency` | Yes | `GMD`. |
-| `network` | Yes | `wave` or `afrimoney`. |
-| `account_number` | Yes | The wallet's phone number, 7 or 9 digits. |
-| `beneficiary_name` | Yes | The wallet holder's name, at least 3 characters. |
-| `narration` | No | A note for your records. |
-| `metadata` | No | Your own data, like an invoice ID. |
-| `callback_url` | No | An HTTPS URL to receive this payout's result. |
+| Field              | Required | What it is                                                                                                                                               |
+| ------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `amount`           | Yes      | How much to send, in GMD. At least 10.                                                                                                                   |
+| `currency`         | Yes      | `GMD`.                                                                                                                                                   |
+| `network`          | Yes      | The payout channel `code`, like `1001` for Wave. Load the list from [Payout channels](/documentation/payouts/payout-channels) instead of hard-coding it. |
+| `account_number`   | Yes      | The wallet's phone number, at least 7 digits.                                                                                                            |
+| `beneficiary_name` | Yes      | The wallet holder's name, at least 3 characters.                                                                                                         |
+| `narration`        | No       | A note for your records.                                                                                                                                 |
+| `metadata`         | No       | Your own data.                                                                                                                                           |
+| `callback_url`     | No       | An HTTPS URL to receive this payout's result.                                                                                                            |
 
 You also send an `Idempotency-Key` header: a unique value, like a UUID, for each payout. If you send the same request again with the same key, for example after a timeout, we return the first payout instead of paying twice.
 
 <Tip>
-  Not sure what it will cost? [Check the fee](/documentation/payouts/fees) first. The fee is taken from your balance on top of the amount.
+  Not sure what it will cost? [Check the fee](/documentation/payouts/fees)
+  first. The fee is taken from your balance on top of the amount.
 </Tip>
+
+## Picking a network
+
+`network` is the `code` of a payout channel. The list of channels changes over time, so **load it from the API** and let your users pick from it. Don't hard-code channel codes in your app.
+
+```bash cURL
+curl "https://api.modempay.com/v1/transfers/payout-channels?type=mobile_money" \
+  -H "Authorization: Bearer sk_test_..."
+```
+
+Here is a recent snapshot of the mobile money channels. This is a **sample only**, always use the codes the API returns.
+
+| code   | name              | country |
+| ------ | ----------------- | ------- |
+| `1001` | Wave Mobile Money | `gm`    |
+| `1002` | Afrimoney         | `gm`    |
+
+Codes never change, so it's safe to store one after a user picks it. If a channel is later switched off, sending a payout to its code returns a `400` saying the channel is currently unavailable, and no money moves.
 
 ## Send a payout
 
 <CodeGroup>
+
 ```typescript nodejs
 import ModemPay from "modem-pay";
 
-const modemPay = new ModemPay("sk_test_...");
+const modemPay = new ModemPay("sk*test*...");
 
-const response = await modemPay.transfers.initiate({
-  amount: 100,
-  currency: "GMD",
-  network: "afrimoney",
-  account_number: "7834567",
-  beneficiary_name: "John Doe",
-  narration: "Vendor payment for April supplies",
-  metadata: {
-    vendor_id: "vendor_001",
-    invoice_id: "inv_204"
-  }
-}, "Idempotency-Key");
+const response = await modemPay.transfers.initiate(
+  {
+    amount: 100,
+    currency: "GMD",
+    network: "1002",
+    account_number: "7834567",
+    beneficiary_name: "John Doe",
+    narration: "Vendor payment for April supplies",
+    metadata: {
+      vendor_id: "vendor_001",
+      invoice_id: "inv_204",
+    },
+  },
+  "Idempotency-Key",
+);
 ```
+
 ```python python
 from modempay import ModemPay
 
@@ -53,7 +77,7 @@ response = modem_pay.transfers.initiate(
     params={
         "amount": 100,
         "currency": "GMD",
-        "network": "afrimoney",
+        "network": "1002",
         "account_number": "7834567",
         "beneficiary_name": "John Doe",
         "narration": "Vendor payment for April supplies",
@@ -62,6 +86,7 @@ response = modem_pay.transfers.initiate(
     idempotency_key="Idempotency-Key"
 )
 ```
+
 ```php php
 use ModemPay\ModemPay;
 
@@ -71,7 +96,7 @@ $transfer = $modemPay->transfers()->initiate([
     'amount' => 100,
     'currency' => 'GMD',
     'account_number' => '7834567',
-    'network' => 'afrimoney',
+    'network' => '1002',
     'beneficiary_name' => 'John Doe',
     'narration' => 'Vendor payment for April supplies',
     'metadata' => [
@@ -80,6 +105,7 @@ $transfer = $modemPay->transfers()->initiate([
     ],
 ], 'Idempotency-Key');
 ```
+
 ```bash cURL
 curl -X POST https://api.modempay.com/v1/transfers \
   -H "Authorization: Bearer sk_test_..." \
@@ -88,7 +114,7 @@ curl -X POST https://api.modempay.com/v1/transfers \
   -d '{
     "amount": 100,
     "currency": "GMD",
-    "network": "afrimoney",
+    "network": "1002",
     "account_number": "7834567",
     "beneficiary_name": "John Doe",
     "narration": "Vendor payment for April supplies",
@@ -99,6 +125,7 @@ curl -X POST https://api.modempay.com/v1/transfers \
   }'
 
 ```
+
 </CodeGroup>
 
 ## What you get back
@@ -119,6 +146,7 @@ curl -X POST https://api.modempay.com/v1/transfers \
   "status": "completed",
   "account_name": "John Doe",
   "network": "afrimoney",
+  "payout_channel_code": "1002",
   "mobile_number": "7834567",
   "account_number": "7834567",
   "note": "Vendor payment for April supplies",
@@ -133,7 +161,11 @@ curl -X POST https://api.modempay.com/v1/transfers \
   "recipient_business_id": null,
   "bank": null,
   "amount_received": null,
-  "otp": null
+  "otp": null,
+  "country": "gm",
+  "queued_at": null,
+  "scheduled_for": null,
+  "queue_scope": null
 }
 ```
 
@@ -170,9 +202,10 @@ Review flagged payouts quickly so your normal payouts aren't held up.
 
 ## Common errors
 
-| Message | Fix |
-| --- | --- |
-| `Invalid transfer amount: … Must be at least 10.` | Send 10 GMD or more. |
-| `Invalid account number format. Must be 7 or 9 digits` | Send only digits, no country code or spaces. |
-| `Invalid network. Must be one of: afrimoney or wave` | Check the `network` value. |
-| `429` with a `code` such as `RATE_LIMIT` | Slow down and retry later. See [Errors](/documentation/errors#error-codes-you-may-see). |
+| Message                                                    | Fix                                                                                     |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `Invalid transfer amount: … Must be at least 10.`          | Send 10 GMD or more.                                                                    |
+| `Invalid account number format. Must be at least 7 digits` | Send only digits, no country code or spaces.                                            |
+| `Invalid network. Must be one of: 1001, 1002, …`           | Use a `code` from the [Payout channels](/documentation/payouts/payout-channels) list.   |
+| `Channel currently unavailable`                            | The channel is switched off right now. Try again later or offer another channel.        |
+| `429` with a `code` such as `RATE_LIMIT`                   | Slow down and retry later. See [Errors](/documentation/errors#error-codes-you-may-see). |
