@@ -273,6 +273,7 @@ function isFromModemPay(rawBody, signature, secret) {
 
 ### Still failing?
 
+- **Does the request have an `x-modem-signature-key` header?** Then it came to a [`callback_url`](/documentation/payment-intents/callback_url), not your webhook, and it's signed with a hash of your secret API key, not the webhook secret. This happens when you pass `callback_url` when creating a payment.
 - Are you using the secret from the **same mode**? Test and live webhooks have different secrets.
 - Did you change the webhook URL recently? That creates a new secret.
 - Are you using the **webhook signing secret**, not your API secret key?
@@ -283,6 +284,8 @@ function isFromModemPay(rawBody, signature, secret) {
 If your endpoint doesn't reply with a `2xx` status, or times out, Modem Pay tries again **up to 3 more times, 10 minutes apart**.
 
 You can see every delivery, with your server's response, in **Developers → Webhooks → Events**. From there you can **resend** any event by hand.
+
+A resent event is signed again when it's sent, the same way as the original: with your current webhook secret if it went to your webhook, or with your current secret key if it went to a `callback_url`. So if you changed the webhook URL or rolled a key since, the resend uses the new one.
 
 ### Handle duplicates
 

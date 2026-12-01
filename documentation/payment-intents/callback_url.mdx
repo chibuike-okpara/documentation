@@ -80,7 +80,7 @@ $event = $modemPay->webhooks()->composeEventDetails(
 </CodeGroup>
 
 <Note>
-  Callbacks are signed with your **newest active** secret key on that account. After you [roll a key](/documentation/authentication#roll-a-key), callbacks are signed with the new one. If you keep several keys, use `x-modem-signature-key` to pick the right one.
+  Callbacks are signed with your **newest active** secret key on that account, in the same mode as the payment: your `sk_test_` key for test payments, your `sk_live_` key for live ones. After you [roll a key](/documentation/authentication#roll-a-key), callbacks are signed with the new one. If you keep several keys, use `x-modem-signature-key` to pick the right one.
 </Note>
 
 Use an HTTPS URL. As with webhooks, use the raw request body, and reply `200` quickly.
