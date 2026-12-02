@@ -34,7 +34,7 @@ Customers choose how to pay at checkout. Which methods appear depends on your ac
 
 To list what's switched on for your account, call `GET /v1/payments/gateways`.
 
-To limit the choice for one payment, set `payment_methods` when you create it, for example `["wallet"]` to hide cards. To skip checkout and charge one wallet directly, use [direct charge](/documentation/payment-intents/direct-charge).
+To limit the choice for one payment, set `payment_methods` when you create it, for example `["wallet"]` to hide cards. To charge a wallet you already know without the customer choosing one, use [direct charge](/documentation/payment-intents/direct-charge).
 
 ## Every integration, the same rules
 

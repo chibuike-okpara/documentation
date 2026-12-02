@@ -28,7 +28,7 @@
 
 - [Payment intents](https://docs.modempay.com/documentation/payment-intents/overview): The object behind every payment: create one on your server, send the customer to pay, then confirm the result.
 - [Create a payment intent](https://docs.modempay.com/documentation/payment-intents/create): Four common ways to create a payment, from just an amount to a saved customer's wallet.
-- [Direct charge](https://docs.modempay.com/documentation/payment-intents/direct-charge): Charge a mobile wallet directly. The customer just confirms on their phone.
+- [Direct charge](https://docs.modempay.com/documentation/payment-intents/direct-charge): Charge a mobile wallet directly, without the customer picking a wallet or typing their number.
 - [Check, list and cancel](https://docs.modempay.com/documentation/payment-intents/management): Confirm a payment on your server, see recent payments, and cancel ones you no longer need.
 - [Callback URL](https://docs.modempay.com/documentation/payment-intents/callback_url): Send one payment's events to its own URL, instead of your account webhook.
 - [Refunds](https://docs.modempay.com/documentation/payment-intents/refund): Give a customer their money back, in full or in part.

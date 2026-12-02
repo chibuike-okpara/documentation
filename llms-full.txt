@@ -1770,7 +1770,7 @@ Send the customer to `data.payment_link`, then confirm the payment with a [webho
 # Direct charge
 Source: https://docs.modempay.com/documentation/payment-intents/direct-charge
 
-If you already know the customer's wallet, send the `network` and `account_number` when you create the payment intent. The checkout opens with their wallet already filled in, so they only need to confirm.
+If you already know the customer's wallet, send the `network` and `account_number` when you create the payment intent. We start the charge straight away, so the customer doesn't have to pick a wallet or type their number.
 
 This is great for apps where the customer has already given you their number, like a top-up or a delivery app.
 
@@ -1780,8 +1780,25 @@ This is great for apps where the customer has already given you their number, li
 | Afrimoney | `afrimoney` |
 | QMoney | `qmoney` |
 | APS | `aps` |
+| NAFA | `nafa` |
+| Yonna | `yonna` |
 
 The `account_number` is the 7-or-9-digit phone number, **without** the country code.
+
+## What the customer does
+
+It depends on the network:
+
+| Network | Customer step |
+| --- | --- |
+| Wave, Afrimoney | Approves the payment on their phone. |
+| QMoney, APS, NAFA, Yonna | Gets a code by SMS and enters it on the checkout page. |
+
+For QMoney, APS, NAFA and Yonna, send the customer to the `payment_link` in the response so they can enter the code. If the code expires, they can tap **Retry Payment** on the checkout page. For Yonna this sends a new code to the same number.
+
+<Note>
+APS and NAFA skip the code when the customer has already approved Modem Pay on that wallet in an earlier payment.
+</Note>
 
 <CodeGroup>
 ```javascript nodejs
@@ -1816,7 +1833,7 @@ curl -X POST https://api.modempay.com/v1/payments \
 
 Direct charge works with mobile money only. For cards, send the customer to the `payment_link` as usual.
 
-The customer must still approve the payment. Confirm the result with the `charge.succeeded` [webhook](/documentation/core/webhooks), as with any other payment.
+Confirm the result with the `charge.succeeded` [webhook](/documentation/core/webhooks), as with any other payment.
 
 ---
 
