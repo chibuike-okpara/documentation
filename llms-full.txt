@@ -1794,7 +1794,11 @@ It depends on the network:
 | Wave, Afrimoney | Approves the payment on their phone. |
 | QMoney, APS, NAFA, Yonna | Gets a code by SMS and enters it on the checkout page. |
 
-For QMoney, APS, NAFA and Yonna, send the customer to the `payment_link` in the response so they can enter the code. If the code expires, they can tap **Retry Payment** on the checkout page. For Yonna this sends a new code to the same number.
+<Warning>
+Always redirect the customer to the `payment_link` in the response, whatever the network. That's where they enter the code, follow the approval, see the result, and retry if something goes wrong.
+</Warning>
+
+If the code expires, the customer can tap **Retry Payment** on the checkout page. For Yonna this sends a new code to the same number.
 
 <Note>
 APS and NAFA skip the code when the customer has already approved Modem Pay on that wallet in an earlier payment.
