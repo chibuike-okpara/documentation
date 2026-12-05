@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "aspen",
+  "theme": "luma",
   "name": "Modem Pay",
   "analytics": {
     "gtm": {
@@ -23,15 +23,11 @@
             "pages": [
               "documentation/introduction",
               "documentation/quickstart",
-              "documentation/installation",
-              "documentation/authentication",
               "documentation/test-mode",
-              "documentation/errors"
+              "documentation/authentication",
+              "documentation/errors",
+              "documentation/installation"
             ]
-          },
-          {
-            "group": "Developer tools",
-            "pages": ["documentation/cli"]
           },
           {
             "group": "Accept payments",
@@ -45,14 +41,21 @@
             ]
           },
           {
-            "group": "Payment intents",
+            "group": "Payment Intents",
             "pages": [
               "documentation/payment-intents/overview",
               "documentation/payment-intents/create",
-              "documentation/payment-intents/direct-charge",
               "documentation/payment-intents/management",
+              "documentation/payment-intents/direct-charge",
               "documentation/payment-intents/callback_url",
               "documentation/payment-intents/refund"
+            ]
+          },
+          {
+            "group": "Your money",
+            "pages": [
+              "documentation/core/balances",
+              "documentation/core/transactions"
             ]
           },
           {
@@ -90,11 +93,8 @@
             "pages": ["documentation/virtual-terminal"]
           },
           {
-            "group": "Your money",
-            "pages": [
-              "documentation/core/balances",
-              "documentation/core/transactions"
-            ]
+            "group": "Developer tools",
+            "pages": ["documentation/cli"]
           },
           {
             "group": "Webhooks",
@@ -140,7 +140,7 @@
         "openapi": "openapi.json",
         "groups": [
           {
-            "group": "Payment Intents",
+            "group": "Custom checkout (Payment Intents)",
             "pages": ["POST /v1/payments"]
           },
           {
@@ -148,12 +148,12 @@
             "pages": ["POST /v1/payment-links"]
           },
           {
-            "group": "Transfers",
-            "pages": ["POST /v1/transfers"]
-          },
-          {
             "group": "Customers",
             "pages": ["POST /v1/customers"]
+          },
+          {
+            "group": "Transfers",
+            "pages": ["POST /v1/transfers"]
           },
           {
             "group": "Transactions",
@@ -253,6 +253,26 @@
     {
       "source": "/documentation/core/webhook-cli",
       "destination": "/documentation/cli"
+    },
+    {
+      "source": "/documentation/installation-guide",
+      "destination": "/documentation/installation"
+    },
+    {
+      "source": "/documentation/getting-started",
+      "destination": "/documentation/quickstart"
+    },
+    {
+      "source": "/documentation/payment-intents",
+      "destination": "/documentation/payment-intents/overview"
+    },
+    {
+      "source": "/documentation/payments/which-integration",
+      "destination": "/documentation/payments/overview"
+    },
+    {
+      "source": "/documentation/payments/choose-your-integration",
+      "destination": "/documentation/payments/overview"
     }
   ],
   "description": "Accept mobile money and card payments, send payouts, and split revenue in The Gambia."
