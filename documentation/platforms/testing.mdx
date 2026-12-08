@@ -1,0 +1,24 @@
+---
+title: "Testing"
+description: "Try the whole platform flow in test mode before going live."
+---
+
+Test mode works like live mode, with your test keys (`sk_test_...`). No money moves.
+
+1. **Create a test onboarding link** with your test key. `return_url` may be `http://localhost` in test mode.
+2. **Link a business.** Open the link, sign in with a second Modem Pay account you own, and approve. Note the `account_id` on your return URL.
+3. **Take a payment** with `ModemPay-Account` set, and complete it with a test payment method.
+4. **Check the fee.** `platform_fee_amount` on the payment should match your terms, and the fee should appear in **Developers → Platforms → Fees** once it succeeds.
+5. **Refund** part of the payment, if you asked for `refunds:write`, and check the fee reversal.
+6. **Webhooks.** Set a test endpoint (it must be public `https`, so use a tunnel) and confirm you receive and verify `platform.link.created`, `payment_intent.succeeded` and `platform.fee.credited`.
+7. **Disconnect** from the business's **Settings → Linked platforms** and confirm further requests return `link_revoked`.
+
+A link created in live mode also works in test mode for the same business, so you can keep testing after going live.
+
+## Before going live
+
+- Store the endpoint secret and secret key outside your code.
+- Ask for an account in each currency you'll take fees in.
+- Verify every webhook signature against the raw body.
+- Handle repeated and out-of-order events.
+- Show businesses your fee before you send them a link. They'll see it again on the approval page.

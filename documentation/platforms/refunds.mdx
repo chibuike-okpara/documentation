@@ -1,0 +1,48 @@
+---
+title: "Refunds and chargebacks"
+description: "What happens to your platform fee when a payment is refunded or disputed."
+---
+
+## Refunds
+
+With `refunds:write`, which the business must opt into, you can refund payments your platform created:
+
+```bash
+curl -X POST https://api.modempay.com/v1/transactions/refund \
+  -H "Authorization: Bearer sk_live_..." \
+  -H "ModemPay-Account: 3f9c1e2a-..." \
+  -H "Content-Type: application/json" \
+  -d '{ "reference": "VOAO1CFEN7", "amount": 2500 }'
+```
+
+`reference` is the transaction's reference or id. Leave out `amount` to refund in full. Refunds follow the same rules as any [refund](/documentation/payment-intents/refund).
+
+The business can always refund from its own dashboard, including payments you created.
+
+### Your fee is returned in proportion
+
+When a payment is refunded, the same share of your platform fee goes back to the business. Refund half the payment and half the fee returns. Modem Pay's share of the fee is returned in the same proportion, so you only give back what you received.
+
+Using the 5,000 GMD example from [Taking payments](/documentation/platforms/payments):
+
+| Refund | Fee returned to business |
+|---|---|
+| 2,500.00 (half) | 37.50 |
+| 2,500.00 (rest) | 37.50 |
+| **Total** | **75.00**, of which 63.75 from you and 11.25 from Modem Pay's share |
+
+Each refund is worked out against the running total, so several partial refunds add up to exactly the original fee, and the original split, once the payment is fully refunded. A cent of rounding may fall on either refund.
+
+## Chargebacks
+
+If a customer disputes a payment and the dispute goes against the business, your part of the platform fee is taken back for Modem Pay to cover the loss. The business's chargeback is handled as for any other payment.
+
+## When your balance is short
+
+If your platform balance can't cover a reversal at that moment, the amount is recorded as owed and taken from your next platform earnings. Modem Pay checks for owed amounts every 15 minutes. The business gets its money back as soon as it's collected.
+
+Owed amounts show in **Developers → Platforms → Fees**, marked as owed to the business or to Modem Pay.
+
+## Webhooks
+
+You receive `refund.created` and `chargeback.created` for payments on your links. See [Webhooks](/documentation/platforms/webhooks).

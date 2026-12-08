@@ -1,0 +1,117 @@
+---
+title: "Onboarding businesses"
+description: "Send a business an onboarding link, and know when it has linked its account."
+---
+
+A business links its account to your platform through a Modem Pay page. You create the link; the business approves it.
+
+All requests on this page use your **own** secret key, without the `ModemPay-Account` header. A restricted key needs `platforms:write` to create or change things and `platforms:read` to read them.
+
+## Create an onboarding link
+
+```bash
+curl -X POST https://api.modempay.com/v1/platforms/onboarding-links \
+  -H "Authorization: Bearer sk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prefill": {
+      "business_name": "Kairaba Store",
+      "email": "accounts@kairabastore.gm",
+      "phone": "+2207000000",
+      "category": "retail"
+    },
+    "requested_scopes": ["account:read", "payments:write", "payments:read"],
+    "fee_terms": { "type": "percent", "bps": 150, "cap": "250.00" },
+    "return_url": "https://app.example.gm/modem/linked",
+    "refresh_url": "https://app.example.gm/modem/retry",
+    "state": "merchant_9921"
+  }'
+```
+
+```json Response
+{
+  "id": "6d0b7f2e-1c4a-4e8b-9a3d-2f5e7c1b8a90",
+  "url": "https://merchant.modempay.com/link/7Yq...",
+  "expires_at": "2026-12-09T10:00:00.000Z",
+  "mode": "live"
+}
+```
+
+| Field | Notes |
+|---|---|
+| `prefill` | Optional: `business_name`, `email`, `phone`, `category`. Fills the sign-up form for a new business. `category` must be one you're approved for. |
+| `requested_scopes` | At least one. Must be within the scopes you're approved for. See [Permissions](#permissions). |
+| `fee_terms.type` | `percent`, `flat` or `percent_plus_flat` |
+| `fee_terms.bps` | Percent in basis points: `150` is 1.5%. |
+| `fee_terms.flat` | Flat amount per payment, as a string. |
+| `fee_terms.cap` | Optional most per payment. Required if your approval has a cap. |
+| `return_url`, `refresh_url` | `https` on a domain Modem Pay approved for you. In test mode, `http://localhost` and `http://127.0.0.1` also work. |
+| `state` | Optional, up to 255 characters. Returned to you unchanged. |
+
+The key's mode decides the link's mode. A **live** link also links the business in **test** mode, so you can test against the same account.
+
+<Warning>The link works **once** and expires after **24 hours**. Treat it like a password: send it only to the business it's for. Only a hash of it is stored.</Warning>
+
+## What the business does
+
+1. Opens the link and signs in to Modem Pay. A new business creates an account and confirms its email, and is brought back to the link.
+2. Chooses which of its accounts to link.
+3. Sees your permissions, your fee with an example, and that payments settle to its own account. It can tick optional permissions you asked for (refunds, all payments); they're off unless it does.
+4. An owner or admin approves with a confirmation code.
+
+If you referred this business to Modem Pay, linking replaces that referral: you're paid only through your platform fee.
+
+## Handling the return
+
+After approval the business is sent to your `return_url`:
+
+```
+https://app.example.gm/modem/linked?link_id=b1e5...&account_id=3f9c1e2a...&state=merchant_9921
+```
+
+Store `account_id` against your record for that business (check `state`). It's the value you send as `ModemPay-Account`.
+
+If the business cancels:
+
+```
+https://app.example.gm/modem/linked?error=access_denied&state=merchant_9921
+```
+
+If the link expired or was already used, the business is sent to your `refresh_url`. Create a new link and send them there.
+
+You also receive a `platform.link.created` [webhook](/documentation/platforms/webhooks), with your `state` in its data.
+
+## Check a link
+
+```bash
+curl https://api.modempay.com/v1/platforms/onboarding-links/6d0b7f2e-... \
+  -H "Authorization: Bearer sk_live_..."
+```
+
+`status` is `pending`, `used` or `expired`. When used, `link_id` is set.
+
+## Linked accounts
+
+| Method | Path | |
+|---|---|---|
+| GET | `/v1/platforms/links` | List links. Filter with `status` (`active`, `revoked`, `suspended`), `limit`, `offset`. |
+| GET | `/v1/platforms/links/:id` | One link: scopes, current fee terms, pending fee change, account name, currency and KYC status. |
+| POST | `/v1/platforms/links/:id/revoke` | Disconnect. Send `{ "reason": "..." }`; the reason is required. |
+| GET | `/v1/platforms/account` | With `ModemPay-Account`: the linked business's name, currency, status and KYC status. Needs `account:read`. |
+
+A business can also disconnect you at any time. Payments already started still complete, with the fee agreed when they were created.
+
+## Live payments and KYC
+
+A business can link before its verification is approved. Live payments on its account are refused with `live_charges_blocked_kyc_pending` until it is. Test mode works straight away. You receive `account.kyc_updated` when its status changes.
+
+## Permissions
+
+| Scope | Lets you |
+|---|---|
+| `account:read` | See the business's name, status, currency and verification status |
+| `payments:write` | Create payments and payment links on its account |
+| `payments:read` | See the payments and payment links you created, and the customers on them |
+| `payments:read_all` | See all its payments, including ones taken outside your platform. The business must opt in. |
+| `refunds:write` | Refund payments you created. The business must opt in. |
+| `balance:read` | See its balances |

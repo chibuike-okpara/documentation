@@ -1,0 +1,157 @@
+---
+title: "Platform webhooks"
+description: "Get events for every linked business at one endpoint, and verify they came from Modem Pay."
+---
+
+Platform webhooks are separate from a business's own [webhooks](/documentation/core/webhooks). One endpoint per mode receives events for all your linked businesses.
+
+## Set your endpoint
+
+In **Developers → Platforms → Webhooks**, or with the API:
+
+```bash
+curl -X PUT https://api.modempay.com/v1/platforms/webhook-endpoint \
+  -H "Authorization: Bearer sk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "url": "https://app.example.gm/hooks/modem" }'
+```
+
+```json Response
+{
+  "id": "9a1c...",
+  "object": "platform.webhook_endpoint",
+  "mode": "live",
+  "url": "https://app.example.gm/hooks/modem",
+  "status": "enabled",
+  "secret": "whsec_..."
+}
+```
+
+`secret` is returned **once**, when the endpoint is first created. Store it safely. Changing the URL later keeps the same secret.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/v1/platforms/webhook-endpoint` | URL and status. Never returns the secret. |
+| PUT | `/v1/platforms/webhook-endpoint` | Create the endpoint, or change its URL and turn it back on. |
+| POST | `/v1/platforms/webhook-endpoint/rotate-secret` | Replace the secret. The new one is returned once. |
+| DELETE | `/v1/platforms/webhook-endpoint` | Turn the endpoint off. Events waiting to be sent are dropped. |
+
+The URL must use `https` and be publicly reachable, in test mode too. To test locally, use a tunnel.
+
+## Delivery
+
+```http
+POST /hooks/modem HTTP/1.1
+Content-Type: application/json
+User-Agent: ModemPay-Platforms/1
+ModemPay-Event-Id: 0b8f...
+x-modem-signature: 9f2c4e...
+```
+
+```json
+{
+  "id": "0b8f...",
+  "type": "payment_intent.succeeded",
+  "created_at": "2026-12-08T10:03:20.000Z",
+  "data": {
+    "account": "3f9c1e2a-...",
+    "platform_link_id": "b1e5...",
+    "mode": "live",
+    "payment_intent_id": "273ac751-...",
+    "transaction_id": "8d2e...",
+    "reference": "VOAO1CFEN7",
+    "status": "completed",
+    "amount": "5000",
+    "currency": "GMD",
+    "platform_fee_amount": "75.00",
+    "refunded_amount": null,
+    "metadata": { "order_id": "ORD-221" },
+    "created_at": "2026-12-08T10:01:02.000Z"
+  }
+}
+```
+
+Every event's `data` has `account` (the linked `account_id`), `platform_link_id` and `mode`. Payloads never include customer details.
+
+- Respond with any `2xx` within 15 seconds, and do slow work afterwards. Anything else is retried up to 10 times, with gaps growing from 1 minute to 12 hours.
+- Events are sent at least once and may arrive out of order. Use `id` (also in `ModemPay-Event-Id`) to skip ones you've already handled.
+- Redirects aren't followed.
+- Events are only stored while your endpoint is on.
+
+## Verify the signature
+
+Platform webhooks are signed the same way as standard webhooks: `x-modem-signature` is the HMAC-SHA512 of the raw request body, keyed with your platform endpoint secret, in hex.
+
+Compute it over the **raw** body, before parsing JSON. Parsing and re-serialising can change the bytes and break the check.
+
+<CodeGroup>
+```ts Node.js
+import crypto from "crypto";
+import express from "express";
+
+const app = express();
+
+app.post("/hooks/modem", express.raw({ type: "application/json" }), (req, res) => {
+  const sig = req.header("x-modem-signature") ?? "";
+
+  const expected = crypto
+    .createHmac("sha512", process.env.MODEMPAY_PLATFORM_WEBHOOK_SECRET!)
+    .update(req.body)
+    .digest("hex");
+
+  const valid =
+    sig.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+
+  if (!valid) return res.sendStatus(400);
+
+  const event = JSON.parse(req.body.toString("utf8"));
+  // handle event.type
+  res.sendStatus(200);
+});
+```
+
+```python Python
+import hmac, hashlib, os
+from flask import Flask, request, abort
+
+app = Flask(__name__)
+
+@app.post("/hooks/modem")
+def modem_hook():
+    sig = request.headers.get("x-modem-signature", "")
+    expected = hmac.new(
+        os.environ["MODEMPAY_PLATFORM_WEBHOOK_SECRET"].encode(),
+        request.get_data(),
+        hashlib.sha512,
+    ).hexdigest()
+
+    if not hmac.compare_digest(sig, expected):
+        abort(400)
+
+    event = request.get_json()
+    return "", 200
+```
+</CodeGroup>
+
+<Note>Your platform endpoint has its own secret, separate from your business's webhook secret.</Note>
+
+## Events
+
+| Event | When |
+|---|---|
+| `platform.link.created` | A business approved your onboarding link. `data.state` is the `state` you sent. |
+| `platform.link.revoked` | You or the business disconnected a link |
+| `platform.link.suspended` | Modem Pay suspended a link |
+| `platform.fee_change.approved` | The business approved your fee proposal |
+| `platform.fee_change.rejected` | The business rejected your fee proposal |
+| `platform.fee_change.expired` | A fee proposal went unanswered for 30 days |
+| `account.kyc_updated` | A linked business's verification status changed. Only the status is sent. |
+| `payment_intent.succeeded` | A payment you created succeeded |
+| `payment_intent.failed` | A payment you created failed |
+| `platform.fee.credited` | Your fee for a payment reached your balance |
+| `platform.fee.reversed` | Part of your fee was returned after a refund or chargeback |
+| `refund.created` | A payment you created was refunded |
+| `chargeback.created` | A payment you created was disputed |
+
+Payment events are only sent for payments made through your platform.

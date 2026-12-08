@@ -89,6 +89,18 @@
             ]
           },
           {
+            "group": "Platforms",
+            "pages": [
+              "documentation/platforms/overview",
+              "documentation/platforms/onboarding",
+              "documentation/platforms/payments",
+              "documentation/platforms/refunds",
+              "documentation/platforms/webhooks",
+              "documentation/platforms/errors",
+              "documentation/platforms/testing"
+            ]
+          },
+          {
             "group": "In person",
             "pages": ["documentation/virtual-terminal"]
           },

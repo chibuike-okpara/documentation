@@ -1,0 +1,57 @@
+---
+title: "Modem Pay Platforms"
+description: "Collect payments for the businesses on your product. Their money settles to them; you earn your own platform fee."
+---
+
+Modem Pay Platforms lets a product that serves many businesses (an online store builder, a booking app, a membership system, a hotspot network) collect payments for each of those businesses through one integration.
+
+Each business you serve links its own Modem Pay account to your platform. Payments you create on its behalf belong to that business and settle to that business's own settlement accounts. You never hold its money. You earn a **platform fee** on each payment, which the business agrees to when it links.
+
+## How it works
+
+1. **Apply.** From your Modem Pay dashboard, go to **Developers › Platforms** and apply. Only verified businesses can apply.
+2. **Get approved.** Modem Pay reviews your business and approves you with:
+   - the most you can charge per payment (percent, flat amount and a per-payment cap),
+   - the permissions you can ask businesses for,
+   - the business categories you can link, and
+   - the domains merchants return to after linking.
+3. **Link businesses.** Create an onboarding link and send it to a business. It signs in (or signs up) on a Modem Pay page, sees exactly what you can do and what you charge, and approves.
+4. **Collect payments.** Call the normal Modem Pay API with your own secret key and the `ModemPay-Account` header. The payment is created on the linked business's account, and your fee is taken when it completes.
+
+## What the business sees and controls
+
+- The permissions you asked for, in plain words, and what you can never do.
+- Your fee, with an example on a D5,000 payment.
+- That payments settle to its own account.
+- A **Linked platforms** page under Settings where it can see your fee, approve or reject fee changes, and disconnect you at any time.
+
+## What a platform can never do
+
+Whatever permissions a business grants, a platform can never:
+
+- move or pay out money, or create transfers;
+- change settlement accounts, balances, API keys, team members or KYC documents;
+- use split payments or sub-accounts on a linked account;
+- see payments the business takes outside your platform, unless the business grants `payments:read_all`.
+
+## Fees
+
+| | Who sets it | Who pays it |
+|---|---|---|
+| Modem Pay processing fee | Modem Pay's normal pricing | The linked business, as for any payment |
+| Platform fee | You, within your approved limits, agreed by the business | Taken from the business's payment before it reaches its balance |
+
+**Modem Pay keeps a share of each platform fee.** The rate is set when you're approved and shown on your Platforms page and on the onboarding link form. The business sees only your fee; your share of it, after Modem Pay's, lands in your own Modem Pay balance and settles like any payment.
+
+Platform fees are rounded **down** to 2 decimal places. The fraction goes to the business. Modem Pay's share is also rounded down, and that fraction goes to you.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Onboarding businesses" href="/documentation/platforms/onboarding">Create onboarding links and handle the return.</Card>
+  <Card title="Payments and fees" href="/documentation/platforms/payments">Create payments on a linked account.</Card>
+  <Card title="Refunds and chargebacks" href="/documentation/platforms/refunds">How your fee is reversed.</Card>
+  <Card title="Webhooks" href="/documentation/platforms/webhooks">Signed events for your platform.</Card>
+  <Card title="Errors" href="/documentation/platforms/errors">Platform error codes.</Card>
+  <Card title="Testing" href="/documentation/platforms/testing">Try the whole flow in test mode.</Card>
+</CardGroup>

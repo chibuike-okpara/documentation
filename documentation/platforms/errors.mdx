@@ -1,0 +1,60 @@
+---
+title: "Platform errors"
+description: "Error codes you can get when acting on linked accounts or managing your platform."
+---
+
+Platform errors use the normal [error format](/documentation/errors): an HTTP status, a `message` for people and a `code` for your code to check.
+
+## Acting on a linked account
+
+These come from requests sent with `ModemPay-Account`.
+
+| Status | Code | Meaning |
+|---|---|---|
+| 400 | `platform_account_invalid` | `ModemPay-Account` isn't a valid account id |
+| 403 | `insufficient_scope` | Your API key lacks `platforms:read` (reads) or `platforms:write` (changes) |
+| 403 | `platform_not_enabled` | Your business isn't an approved platform, or is suspended |
+| 403 | `account_blocked` | Your own business is blocked |
+| 403 | `route_not_available_for_platforms` | Platforms can't use this endpoint on a linked account |
+| 403 | `link_not_found` | No link to this account in this mode. The same answer is given for accounts that don't exist. |
+| 403 | `link_revoked` | You or the business disconnected the link |
+| 403 | `link_suspended` | Modem Pay suspended the link |
+| 403 | `scope_not_granted` | The business didn't grant the scope this request needs. `required_scope` says which. |
+| 403 | `live_charges_blocked_kyc_pending` | The business isn't verified for live payments yet |
+| 404 | | The object doesn't exist, or wasn't created through your platform |
+| 429 | `rate_limited` | Too many requests for this linked account. Wait `retry_after` seconds. |
+
+## Platform fees
+
+| Status | Code | Meaning |
+|---|---|---|
+| 400 | `platform_fee_invalid` | `platform_fee_amount` isn't a positive amount with at most 2 decimals |
+| 400 | `platform_fee_exceeds_terms` | `platform_fee_amount` is above what the agreed terms allow |
+| 400 | `platform_fee_too_large` | The platform fee plus the Modem Pay fee would be the whole payment or more |
+| 400 | `platform_fee_with_splits` | Split payments and sub-accounts can't be used on a linked account |
+| 409 | `platform_fee_account_missing` | You have no account in this currency to receive the fee |
+| 409 | `fee_terms_unavailable` | The link's terms are changing. Try again in a moment. |
+
+## Onboarding and fee changes
+
+| Status | Code | Meaning |
+|---|---|---|
+| 400 | `scopes_invalid` | `requested_scopes` is empty or has an unknown scope |
+| 400 | `scopes_not_allowed` | You asked for a scope your platform isn't approved for |
+| 400 | `fee_terms_invalid` | `fee_terms` is malformed |
+| 400 | `fee_terms_exceed_caps` | The terms are above your approved limits, or need a cap |
+| 400 | `category_not_allowed` | `prefill.category` isn't one you're approved for |
+| 400 | `redirect_url_not_allowed` | `return_url` or `refresh_url` isn't `https` on an approved domain |
+| 400 | `state_invalid` | `state` is over 255 characters |
+| 400 | `reason_required` | Disconnecting a link needs a `reason` |
+| 404 | `onboarding_link_not_found`, `link_not_found` | No such onboarding link or link on your platform |
+| 409 | `link_not_active` | Fee changes need an active link |
+| 409 | `fee_change_already_pending` | A proposal is already waiting on this link |
+| 409 | `fee_change_not_pending` | Only a waiting proposal can be withdrawn |
+
+## Webhook endpoint
+
+| Status | Code | Meaning |
+|---|---|---|
+| 422 | `webhook_url_invalid` | The URL isn't `https`, isn't public, or is too long |
+| 404 | `webhook_endpoint_not_found` | Set an endpoint first |

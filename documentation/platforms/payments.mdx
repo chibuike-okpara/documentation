@@ -1,0 +1,169 @@
+---
+title: "Taking payments"
+description: "Create payments and payment links on a linked business's account, and take your platform fee."
+---
+
+To act on a linked business, call the normal API with your own secret key and the `ModemPay-Account` header set to the business's `account_id`.
+
+```bash
+curl -X POST https://api.modempay.com/v1/payments \
+  -H "Authorization: Bearer sk_live_..." \
+  -H "ModemPay-Account: 3f9c1e2a-..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "data": {
+      "amount": 5000,
+      "currency": "GMD",
+      "customer_name": "Awa Ceesay",
+      "customer_phone": "7000000",
+      "metadata": { "order_id": "ORD-221" },
+      "from_sdk": false
+    }
+  }'
+```
+
+Send the same fields you'd send for any [payment intent](/documentation/payment-intents/create), inside `data`. The only difference is the header.
+
+The payment is created on the business's account and settles to its balance. Responses carry a `ModemPay-Platform-Link` header with the link the request used.
+
+A restricted key needs `platforms:write` for requests that change something and `platforms:read` for reads. Each linked account allows up to 300 requests a minute from your platform.
+
+## Your platform fee
+
+By default the fee comes from the terms the business approved. It's returned with the payment intent:
+
+```json
+{
+  "status": true,
+  "message": "Payment intent created successfully. Please proceed to complete the payment.",
+  "data": {
+    "payment_intent_id": "273ac751-...",
+    "intent_secret": "8816a8e6...",
+    "payment_link": "https://checkout.modempay.com/6b63ccef-...",
+    "amount": 5000,
+    "platform_fee_amount": "75.00",
+    "currency": "GMD",
+    "expires_at": "2026-12-08T12:31:15.601Z",
+    "status": "requires_payment_method"
+  }
+}
+```
+
+Send the customer to `payment_link` to pay, as with any payment intent. `platform_fee_amount` also appears on the payment and its transaction when you fetch them.
+
+How the most you can charge is worked out:
+
+- `percent`: `amount × bps ÷ 10000`
+- `flat`: the flat amount
+- `percent_plus_flat`: both added
+- Then limited to `cap`, if set, and rounded **down** to 2 decimal places. The business keeps any remainder.
+
+### Charging less
+
+Send `platform_fee_amount` to charge less than your terms allow on a payment, down to `0`:
+
+```json
+{
+  "data": {
+    "amount": 5000,
+    "currency": "GMD",
+    "platform_fee_amount": "50.00",
+    "from_sdk": false
+  }
+}
+```
+
+It can never be more than the terms allow. A higher amount is refused with `platform_fee_exceeds_terms`. If the link has no agreed fee, `platform_fee_amount` must be `0` or left out.
+
+The platform fee plus the Modem Pay fee must stay below the payment amount, or the payment is refused with `platform_fee_too_large`.
+
+### When the fee is taken
+
+When the payment succeeds, the fee comes out of the business's net and goes to your own Modem Pay balance, less Modem Pay's share. You need an account in the payment's currency to receive it; without one, payments with a fee are refused with `platform_fee_account_missing`.
+
+### Modem Pay's share
+
+Modem Pay keeps a share of each platform fee. The share is set when your platform is approved and shown in **Developers → Platforms**. It never changes what the business pays. Example at 1.5% with a 15% share:
+
+| | GMD |
+|---|---|
+| Payment | 5,000.00 |
+| Platform fee | 75.00 |
+| Modem Pay's share (15%) | 11.25 |
+| You receive | 63.75 |
+
+The share is rounded down too; the remainder goes to you.
+
+## Changing your fee
+
+Fee terms only change when the business agrees.
+
+```bash
+curl -X POST https://api.modempay.com/v1/platforms/links/b1e5.../fee-changes \
+  -H "Authorization: Bearer sk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fee_terms": { "type": "percent", "bps": 200, "cap": "300.00" },
+    "message": "New pricing from February"
+  }'
+```
+
+- The business sees the proposal, with your message, in **Settings → Linked platforms**, and approves or rejects it.
+- Approved terms apply to payments created from then on. Payments already created keep the terms they were created with.
+- One proposal can wait per link at a time. A second returns `fee_change_already_pending`.
+- A proposal the business doesn't answer expires after **30 days**.
+- New terms must sit within your approved limits.
+
+| Method | Path | |
+|---|---|---|
+| POST | `/v1/platforms/links/:id/fee-changes` | Propose new terms |
+| GET | `/v1/platforms/links/:id/fee-changes` | List proposals on a link |
+| POST | `/v1/platforms/fee-changes/:id/cancel` | Withdraw a waiting proposal |
+
+You receive `platform.fee_change.approved`, `platform.fee_change.rejected` or `platform.fee_change.expired`.
+
+## Payment links
+
+Payment links created with `ModemPay-Account` belong to the linked business and carry your link. Payments made through them take your fee from the link's current terms.
+
+```bash
+curl -X POST https://api.modempay.com/v1/payment-links \
+  -H "Authorization: Bearer sk_live_..." \
+  -H "ModemPay-Account: 3f9c1e2a-..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "data": {
+      "title": "Monthly subscription",
+      "amount": 5000,
+      "currency": "GMD"
+    }
+  }'
+```
+
+You can list, read, edit and delete only the payment links your platform created. If the business disconnects you later, payments through those links still go to the business, with no platform fee.
+
+## What you can use
+
+| Method | Path | Scope |
+|---|---|---|
+| GET | `/v1/platforms/account` | `account:read` |
+| POST | `/v1/payments`, `/v1/payments/charge` | `payments:write` |
+| PATCH | `/v1/payments/:id` | `payments:write` |
+| GET | `/v1/payments`, `/v1/payments/:id`, `/v1/payments/verify`, `/v1/payments/gateways` | `payments:read` |
+| POST | `/v1/payment-links` | `payments:write` |
+| PUT, DELETE | `/v1/payment-links/single/:id` | `payments:write` |
+| GET | `/v1/payment-links`, `/v1/payment-links/single/:id`, `/v1/payment-links/:unique_code` | `payments:read` |
+| GET | `/v1/customers`, `/v1/customers/:id` | `payments:read` |
+| GET | `/v1/transactions`, `/v1/transactions/:id` | `payments:read` |
+| POST | `/v1/transactions/refund` | `refunds:write` |
+| GET | `/v1/balances` | `balance:read` |
+
+With `payments:read` you see only what came through your platform: your payments, payment links and transactions, and the customers on your payments. With `payments:read_all`, which the business must opt into, you see all its payments.
+
+## What you can't do
+
+Whatever scopes you hold, a platform can't move a business's money out, change its settlement or bank details, manage its API keys, team, webhooks or settings, use split payments or sub-accounts, or see its other accounts. Other endpoints return `403 route_not_available_for_platforms`; split payments return `platform_fee_with_splits`.
+
+## Your earnings
+
+Your fees go to your own Modem Pay balance and settle on your normal schedule. **Developers → Platforms** in your dashboard shows each fee, Modem Pay's share, and any reversals.
