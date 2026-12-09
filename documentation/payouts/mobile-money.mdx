@@ -10,12 +10,12 @@ description: "Send money from your balance to a mobile money wallet."
 | ------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `amount`           | Yes      | How much to send, in GMD. At least 10.                                                                                                                   |
 | `currency`         | Yes      | `GMD`.                                                                                                                                                   |
-| `network`          | Yes      | The payout channel `code`, like `1001` for Wave. Load the list from [Payout channels](/documentation/payouts/payout-channels) instead of hard-coding it. |
-| `account_number`   | Yes      | The wallet's phone number, at least 7 digits.                                                                                                            |
+| `network`          | Yes      | The payout channel `code`: `1001` for Wave, `1002` for Afrimoney. Load the list from [Payout channels](/documentation/payouts/payout-channels) instead of hard-coding it. |
+| `account_number`   | Yes      | The wallet's local phone number, without the country code: 7 or 9 digits starting with 2 to 9, like `7012345`. Digits only. |
 | `beneficiary_name` | Yes      | The wallet holder's name, at least 3 characters.                                                                                                         |
 | `narration`        | No       | A note for your records.                                                                                                                                 |
 | `metadata`         | No       | Your own data.                                                                                                                                           |
-| `callback_url`     | No       | An HTTPS URL to receive this payout's result.                                                                                                            |
+| `callback_url`     | No       | An HTTPS URL to receive this payout's result **instead of** your account webhook. Leave it out to use your webhook. |
 
 You also send an `Idempotency-Key` header: a unique value, like a UUID, for each payout. If you send the same request again with the same key, for example after a timeout, we return the first payout instead of paying twice.
 
@@ -23,6 +23,11 @@ You also send an `Idempotency-Key` header: a unique value, like a UUID, for each
   Not sure what it will cost? [Check the fee](/documentation/payouts/fees)
   first. The fee is taken from your balance on top of the amount.
 </Tip>
+
+## Which values are valid
+
+- **`network`**: send the channel `code`. Wave is `1001` and Afrimoney is `1002`. The older names `wave` and `afrimoney` still work for integrations built before payout channels, but new integrations should use codes. QMoney, APS and Yonna don't take payouts today.
+- **`account_number`**: the API accepts 7 to 20 digits. In live mode a wallet number must also be a Gambian local number: 7 or 9 digits starting with 2 to 9. Don't include `220`. Test mode doesn't check the wallet format.
 
 ## Picking a network
 
@@ -205,7 +210,7 @@ Review flagged payouts quickly so your normal payouts aren't held up.
 | Message                                                    | Fix                                                                                     |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `Invalid transfer amount: … Must be at least 10.`          | Send 10 GMD or more.                                                                    |
-| `Invalid account number format. Must be at least 7 digits` | Send only digits, no country code or spaces.                                            |
+| `Invalid account number format. Must be 7 to 20 digits`    | Send only digits, no country code or spaces.                                            |
 | `Invalid network. Must be one of: 1001, 1002, …`           | Use a `code` from the [Payout channels](/documentation/payouts/payout-channels) list.   |
 | `Channel currently unavailable`                            | The channel is switched off right now. Try again later or offer another channel.        |
 | `429` with a `code` such as `RATE_LIMIT`                   | Slow down and retry later. See [Errors](/documentation/errors#error-codes-you-may-see). |

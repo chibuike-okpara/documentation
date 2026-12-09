@@ -88,6 +88,8 @@ Every webhook has two fields: `event`, the name of what happened, and `payload`,
     | `transfer.flagged` | Our fraud checks stopped the payout for review. See [fraud checks](/documentation/payouts/mobile-money#fraud-checks). |
     | `transfer.queued` | Your daily limit was reached and the payout is waiting for the next day. See [Daily limits](/documentation/payouts/daily-limits). |
     | `transfer.cancelled` | A queued payout was cancelled. The money is back in your balance. |
+
+    The `payload` is the transfer object, including the `metadata` and the `idempotency_key` you sent.
   </Accordion>
   <Accordion title="Customers (customer.*)" icon="user">
     | Event | Sent when |
@@ -108,7 +110,10 @@ Every webhook has two fields: `event`, the name of what happened, and `payload`,
 
 ## Verify the signature
 
-Every webhook has an `x-modem-signature` header. It's an HMAC-SHA512 of the **exact request body**, made with your webhook signing secret. Check it before you trust anything in the request.
+Every webhook has an `x-modem-signature` header. It's an HMAC-SHA512 of the **exact request body**, made with your webhook signing secret and written as lowercase hex. Check it before you trust anything in the request.
+
+- **The secret** starts with `wh`. Treat everything after that as an opaque string: don't parse it or rely on its length.
+- **Test and live are separate.** Your test-mode webhook and your live webhook each have their own URL and their own secret.
 
 <Warning>
   **Use the raw body.** Don't parse the JSON and turn it back into a string. Many frameworks change spacing or key order when they do that, and the signature no longer matches. This is the most common reason signature checks fail, especially on Firebase, Vercel and other serverless platforms.
@@ -291,14 +296,18 @@ A resent event is signed again when it's sent, the same way as the original: wit
 
 Because of retries, you may get the same event more than once. Make your handler safe to run twice. For example, before marking an order paid, check it isn't already paid. The `payload.id` stays the same across retries.
 
+### Events can arrive out of order
+
+A retried delivery can reach you after a newer event for the same object, for example `transfer.queued` after `transfer.succeeded`. Keep the latest status you've seen, ignore an event that would move an object backwards, and when in doubt, fetch the object (for example `GET /v1/transfers/:id`). The API is the source of truth.
+
 ## Webhooks or `callback_url`?
 
-You can also pass a `callback_url` when you create a payment intent. Modem Pay then sends that payment's events to that URL **instead of** your webhook. This is handy when different payments belong to different systems.
+You can also pass a `callback_url` when you create a payment intent or a payout. Modem Pay then sends that payment's or payout's events to that URL **instead of** your webhook. This is handy when different payments belong to different systems.
 
 | | Webhook | `callback_url` |
 | --- | --- | --- |
 | Set in | Dashboard, once | Each request |
-| Receives | Every event on the account, unless the object has a `callback_url` | Events for that one payment |
+| Receives | Every event on the account, unless the object has a `callback_url` | Events for that one payment or payout |
 | Signed with | Your webhook signing secret | A hash of your secret API key |
 
 See [Callback URL](/documentation/payment-intents/callback_url) for how to verify those.

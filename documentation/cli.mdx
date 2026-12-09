@@ -102,6 +102,8 @@ Events go to your current test webhook: the CLI's while `listen` runs, or your d
 
 You can trigger: `charge.created`, `charge.succeeded`, `charge.failed`, `charge.cancelled`, `payment_intent.created`, `payment_intent.cancelled`, `customer.created`, `customer.updated` and `customer.deleted`.
 
+Payout events (`transfer.*`) can't be triggered from the CLI. Send a payout with a test key instead: it succeeds straight away and sends `transfer.succeeded` to your test webhook. See [payouts in test mode](/documentation/test-mode#payouts-in-test-mode).
+
 ## Create test payments
 
 ```bash

@@ -150,7 +150,8 @@ curl -X POST https://api.modempay.com/v1/transfers/bulk-transfers \
       The full name of the person or account holder. At least 3 characters.
     </ParamField>
     <ParamField body="account_number" type="string" required>
-      The wallet number or bank account number. At least 7 digits.
+      The wallet number or bank account number, digits only, 7 to 20 digits. Wallet
+      numbers are the local number without `220`: 7 or 9 digits starting with 2 to 9.
     </ParamField>
     <ParamField body="currency" type="string" required>
       Always `GMD`.

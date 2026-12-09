@@ -11,11 +11,11 @@ description: "Send money from your balance to a bank account."
 | `amount`           | Yes      | How much to send, in GMD. At least 10.                                                                                                                             |
 | `currency`         | Yes      | `GMD`.                                                                                                                                                             |
 | `network`          | Yes      | The payout channel `code`, like `2007` for Ecobank Gambia. Load the list from [Payout channels](/documentation/payouts/payout-channels) instead of hard-coding it. |
-| `account_number`   | Yes      | The bank account number, at least 7 digits.                                                                                                                        |
+| `account_number`   | Yes      | The bank account number, digits only, 7 to 20 digits.                                                                                                              |
 | `beneficiary_name` | Yes      | The account holder's name, at least 3 characters.                                                                                                                  |
 | `narration`        | No       | A note for your records.                                                                                                                                           |
 | `metadata`         | No       | Your own data, like an invoice ID.                                                                                                                                 |
-| `callback_url`     | No       | An HTTPS URL to receive this payout's result.                                                                                                                      |
+| `callback_url`     | No       | An HTTPS URL to receive this payout's result **instead of** your account webhook. Leave it out to use your webhook.                                                 |
 
 You also send an `Idempotency-Key` header: a unique value, like a UUID, for each payout. If you send the same request again with the same key, for example after a timeout, we return the first payout instead of paying twice.
 
@@ -235,7 +235,7 @@ Review flagged payouts quickly so your normal payouts aren't held up.
 | Message                                                      | Fix                                                                                                              |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `Invalid transfer amount: … Must be at least 10.`            | Send 10 GMD or more.                                                                                             |
-| `Invalid account number format. Must be at least 7 digits`   | Send only digits, no spaces or dashes.                                                                           |
+| `Invalid account number format. Must be 7 to 20 digits`      | Send only digits, no spaces or dashes.                                                                           |
 | `Invalid network. Must be one of: 2004, 2005, 2006, 2007, …` | Use a `code` from the [Payout channels](/documentation/payouts/payout-channels) list.                            |
 | `Channel currently unavailable`                              | The channel is switched off right now. Try again later or offer another bank.                                    |
 | `Account not found`                                          | Check the number and the channel `code`. Use [account lookup](#look-up-the-account-first-recommended) to verify. |

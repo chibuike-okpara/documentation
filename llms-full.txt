@@ -2628,8 +2628,8 @@ Payouts (called **transfers** in the API) send money from your [payout balance](
 
 | Network | `network` value | Wallet number |
 | --- | --- | --- |
-| Wave | `wave` | 7 or 9 digits |
-| Afrimoney | `afrimoney` | 7 or 9 digits |
+| Wave | `1001` | 7 or 9 digits, starting with 2 to 9, without `220` |
+| Afrimoney | `1002` | 7 or 9 digits, starting with 2 to 9, without `220` |
 
 To get the current list for your account, call `GET /v1/transfers/payout-channels`.
 
@@ -2700,7 +2700,7 @@ Source: https://docs.modempay.com/documentation/payouts/mobile-money
 | `amount` | Yes | How much to send, in GMD. At least 10. |
 | `currency` | Yes | `GMD`. |
 | `network` | Yes | `wave` or `afrimoney`. |
-| `account_number` | Yes | The wallet's phone number, 7 or 9 digits. |
+| `account_number` | Yes | The wallet's local phone number, without the country code: 7 or 9 digits starting with 2 to 9. |
 | `beneficiary_name` | Yes | The wallet holder's name, at least 3 characters. |
 | `narration` | No | A note for your records. |
 | `metadata` | No | Your own data, like an invoice ID. |
@@ -2862,7 +2862,7 @@ Review flagged payouts quickly so your normal payouts aren't held up.
 | Message | Fix |
 | --- | --- |
 | `Invalid transfer amount: … Must be at least 10.` | Send 10 GMD or more. |
-| `Invalid account number format. Must be 7 or 9 digits` | Send only digits, no country code or spaces. |
+| `Invalid account number format. Must be 7 to 20 digits` | Send only digits, no country code or spaces. |
 | `Invalid network. Must be one of: afrimoney or wave` | Check the `network` value. |
 | `429` with a `code` such as `RATE_LIMIT` | Slow down and retry later. See [Errors](/documentation/errors#error-codes-you-may-see). |
 

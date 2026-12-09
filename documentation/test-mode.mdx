@@ -48,6 +48,18 @@ Use the **Test mode** switch in the dashboard to see your test data.
   </Step>
 </Steps>
 
+## Payouts in test mode
+
+Payouts made with a test key don't move real money, and they behave more simply than live payouts.
+
+- **Fund your test balance first.** Turn on **Test mode** in the dashboard, open **Balances** and click **Fund balance**. The test balance is credited straight away. You need the Manage balance permission. A payout fails if the balance can't cover it.
+- **Any correctly formatted number succeeds.** The payout is `completed` straight away and `transfer.succeeded` is sent to your test webhook.
+- **`0000000` fails.** Use it as the `account_number` to get a `422` with `INVALID_PAYMENT_ACCOUNT`.
+- **Wallet numbers aren't format-checked** in test mode. Live mode checks them, so test with real-looking numbers like `7012345`.
+- **Some statuses only happen in live mode.** Daily limits, fraud review, queueing and reversals don't run in test mode, so `transfer.queued`, `transfer.flagged`, `transfer.reversed` and `transfer.cancelled` can't be produced there. Handle them in your code, then try them in a small live pilot.
+
+The [CLI](/documentation/cli) can't trigger `transfer.*` events. Send a test payout instead.
+
 ## Go-live checklist
 
 <AccordionGroup>

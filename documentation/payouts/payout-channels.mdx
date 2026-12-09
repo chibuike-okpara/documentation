@@ -59,8 +59,8 @@ Only channels that are switched on right now are returned.
 - **Cache it for a few minutes.** It changes rarely, but don't keep it for days.
 - **Handle a channel being switched off.** If you send a payout to a channel that's off, you get a `400` saying the channel is currently unavailable, and no money moves. Try again later or offer another channel.
 
-<Warning>
-  To send a payout today, set `network` to `wave` or `afrimoney`, as shown in
-  [Mobile money payouts](/documentation/payouts/mobile-money). Bank channels may
-  appear in this list before bank payouts open in the API.
-</Warning>
+<Note>
+  Send a channel's `code` as `network` when you create a payout. The older names
+  `wave` and `afrimoney` still work for integrations built before payout channels,
+  but new integrations should use codes.
+</Note>

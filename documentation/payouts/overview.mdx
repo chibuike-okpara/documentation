@@ -40,12 +40,12 @@ Payouts (called **transfers** in the API) send money from your [payout balance](
 
 ## Where you can send money
 
-| Network | `network` value | Wallet number |
+| Network | `network` value (channel code) | Wallet number |
 | --- | --- | --- |
-| Wave | `wave` | 7 or 9 digits |
-| Afrimoney | `afrimoney` | 7 or 9 digits |
+| Wave | `1001` | 7 or 9 digits, starting with 2 to 9, without `220` |
+| Afrimoney | `1002` | 7 or 9 digits, starting with 2 to 9, without `220` |
 
-To get the current list for your account, call `GET /v1/transfers/payout-channels`.
+To get the current list for your account, call `GET /v1/transfers/payout-channels`. The older names `wave` and `afrimoney` are still accepted, but use the codes in new integrations.
 
 ## The transfer object
 
