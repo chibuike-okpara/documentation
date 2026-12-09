@@ -61,15 +61,37 @@ The key's mode decides the link's mode. A **live** link also links the business 
 
 If you referred this business to Modem Pay, linking replaces that referral: you're paid only through your platform fee.
 
-## Handling the return
+## After the business approves
 
-After approval the business is sent to your `return_url`:
+You find out in two ways. Use either; the webhook is more reliable, because the business might close the page before it reaches your `return_url`.
+
+**1. The business is sent to your `return_url`:**
 
 ```
 https://app.example.gm/modem/linked?link_id=b1e5...&account_id=3f9c1e2a...&state=merchant_9921
 ```
 
-Store `account_id` against your record for that business (check `state`). It's the value you send as `ModemPay-Account`.
+**2. You receive a `platform.link.created` webhook:**
+
+```json
+{
+  "id": "0b8f...",
+  "type": "platform.link.created",
+  "created_at": "2026-12-09T10:03:20.000Z",
+  "data": {
+    "account_id": "3f9c1e2a-...",
+    "link_id": "b1e5...",
+    "mode": "live",
+    "status": "active",
+    "scopes": ["account:read", "payments:write", "payments:read"],
+    "state": "merchant_9921"
+  }
+}
+```
+
+A live link also links the business in test mode, so a live approval sends this event once per mode (each to that mode's endpoint, with its own `link_id`).
+
+**What to store:** find your record for the business using `state`, and save **`account_id`** on it. That's the value you send as the `ModemPay-Account` header from now on. Save `link_id` too if you'll manage the link (fee changes, disconnecting). See [the IDs you'll work with](/documentation/platforms/overview#the-ids-youll-work-with).
 
 If the business cancels:
 
@@ -90,7 +112,33 @@ curl https://api.modempay.com/v1/platforms/onboarding-links/6d0b7f2e-... \
 
 `status` is `pending`, `used` or `expired`. When used, `link_id` is set.
 
+To list your onboarding links, newest first, call `GET /v1/platforms/onboarding-links` with optional `limit` (up to 100) and `offset`. It returns the links for your key's mode.
+
+<Note>The onboarding link's `id` only identifies the invitation. When it's used, its `link_id` tells you the link it created. Payments never use either: they use the business's `account_id`.</Note>
+
 ## Linked accounts
+
+If you lost an `account_id`, list your links: each has it.
+
+```json
+{
+  "data": [
+    {
+      "id": "b1e5...",
+      "object": "platform.link",
+      "mode": "live",
+      "status": "active",
+      "account_id": "3f9c1e2a-...",
+      "account": { "id": "3f9c1e2a-...", "business_name": "Kairaba Store", "account_name": "Default", "currency": "GMD", "kyc_status": "verified" },
+      "scopes": ["account:read", "payments:write", "payments:read"],
+      "fee_terms": { "id": "9c41...", "type": "percent", "bps": 150, "flat": "0.00", "cap": "250.00" }
+    }
+  ],
+  "total": 1, "limit": 20, "offset": 0
+}
+```
+
+Here `id` is the `link_id`; `account_id` is what goes in `ModemPay-Account`.
 
 | Method | Path | |
 |---|---|---|

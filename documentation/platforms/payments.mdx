@@ -3,7 +3,7 @@ title: "Taking payments"
 description: "Create payments and payment links on a linked business's account, and take your platform fee."
 ---
 
-To act on a linked business, call the normal API with your own secret key and the `ModemPay-Account` header set to the business's `account_id`.
+To act on a linked business, call the normal API with your own secret key and the `ModemPay-Account` header set to the business's **`account_id`**. That's the `account_id` from the return URL or the `platform.link.created` webhook, not the `link_id` or the onboarding link's `id` ([which ID is which](/documentation/platforms/overview#the-ids-youll-work-with)).
 
 ```bash
 curl -X POST https://api.modempay.com/v1/payments \

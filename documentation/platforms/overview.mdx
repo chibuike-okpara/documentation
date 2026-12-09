@@ -18,6 +18,20 @@ Each business you serve links its own Modem Pay account to your platform. Paymen
 3. **Link businesses.** Create an onboarding link and send it to a business. It signs in (or signs up) on a Modem Pay page, sees exactly what you can do and what you charge, and approves.
 4. **Collect payments.** Call the normal Modem Pay API with your own secret key and the `ModemPay-Account` header. The payment is created on the linked business's account, and your fee is taken when it completes.
 
+## The IDs you'll work with
+
+Three IDs come up, and they're easy to mix up. Only one of them goes in the `ModemPay-Account` header.
+
+| ID | What it is | Where you get it | What you use it for |
+|---|---|---|---|
+| **`account_id`** | The linked business's Modem Pay account | The return URL, the `platform.link.created` webhook (`data.account_id`), or `GET /v1/platforms/links` | **The `ModemPay-Account` header** on every payment, payment link, refund and read for that business. Store this one. |
+| `link_id` | The connection between your platform and that account, in one mode | The return URL, `data.link_id` in webhooks, or `GET /v1/platforms/links` | Reading or disconnecting the link and proposing fee changes: `/v1/platforms/links/:link_id` |
+| Onboarding link `id` | The invitation you sent | The response when you create an onboarding link | Checking whether that invitation was used: `/v1/platforms/onboarding-links/:id` |
+
+A business that links in live mode is linked in test mode too. Its `account_id` is the same in both modes, but each mode has its own `link_id`.
+
+<Tip>Store `account_id` against the business in your own database when it links. Look it up by the `state` you sent with the onboarding link.</Tip>
+
 ## What the business sees and controls
 
 - The permissions you asked for, in plain words, and what you can never do.

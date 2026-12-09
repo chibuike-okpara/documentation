@@ -16,7 +16,7 @@ These come from requests sent with `ModemPay-Account`.
 | 403 | `platform_not_enabled` | Your business isn't an approved platform, or is suspended |
 | 403 | `account_blocked` | Your own business is blocked |
 | 403 | `route_not_available_for_platforms` | Platforms can't use this endpoint on a linked account |
-| 403 | `link_not_found` | No link to this account in this mode. The same answer is given for accounts that don't exist. |
+| 403 | `link_not_found` | No link to this account in this mode. Check that `ModemPay-Account` holds the business's `account_id`, not a `link_id` or onboarding link `id`, and that your key's mode matches. |
 | 403 | `link_revoked` | You or the business disconnected the link |
 | 403 | `link_suspended` | Modem Pay suspended the link |
 | 403 | `scope_not_granted` | The business didn't grant the scope this request needs. `required_scope` says which. |

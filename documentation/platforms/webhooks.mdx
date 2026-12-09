@@ -54,8 +54,8 @@ x-modem-signature: 9f2c4e...
   "type": "payment_intent.succeeded",
   "created_at": "2026-12-08T10:03:20.000Z",
   "data": {
-    "account": "3f9c1e2a-...",
-    "platform_link_id": "b1e5...",
+    "account_id": "3f9c1e2a-...",
+    "link_id": "b1e5...",
     "mode": "live",
     "payment_intent_id": "273ac751-...",
     "transaction_id": "8d2e...",
@@ -71,7 +71,13 @@ x-modem-signature: 9f2c4e...
 }
 ```
 
-Every event's `data` has `account` (the linked `account_id`), `platform_link_id` and `mode`. Payloads never include customer details.
+Every event's `data` has:
+
+- `account_id`: the linked business. Use it to find the business in your system, and as `ModemPay-Account` if you need to act on it.
+- `link_id`: your link to that business in this `mode`.
+- `mode`: `live` or `test`.
+
+`data` also repeats them as `account` and `platform_link_id`, for code written before these names were added. Payloads never include customer details.
 
 - Respond with any `2xx` within 15 seconds, and do slow work afterwards. Anything else is retried up to 10 times, with gaps growing from 1 minute to 12 hours.
 - Events are sent at least once and may arrive out of order. Use `id` (also in `ModemPay-Event-Id`) to skip ones you've already handled.
@@ -140,7 +146,7 @@ def modem_hook():
 
 | Event | When |
 |---|---|
-| `platform.link.created` | A business approved your onboarding link. `data.state` is the `state` you sent. |
+| `platform.link.created` | A business approved your onboarding link. `data.state` is the `state` you sent; store `data.account_id`. [Example](/documentation/platforms/onboarding#after-the-business-approves) |
 | `platform.link.revoked` | You or the business disconnected a link |
 | `platform.link.suspended` | Modem Pay suspended a link |
 | `platform.fee_change.approved` | The business approved your fee proposal |
