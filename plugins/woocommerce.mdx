@@ -1,94 +1,66 @@
 ---
 title: "WooCommerce"
+description: "Accept Wave, Afrimoney, QMoney, APS, Yonna and cards in your WooCommerce store."
 ---
 
-Accept secure mobile money payments through Modem Pay’s inline checkout directly in WooCommerce.
+The Modem Pay plugin adds Modem Pay to WooCommerce checkout. When a customer places an order, they're taken to Modem Pay's secure checkout to pay the exact order total, then brought back to your store. It works with both the classic checkout and the block checkout.
 
-## 🚀 Installation
+Your store currency must be Gambian dalasi (GMD).
 
-### Option 1 - From WordPress Directory (Coming Soon)
+## Install
 
----
+1. Download the plugin [here](https://modempaybucket.s3.eu-west-2.amazonaws.com/wordpress-plugins/woocommerce/woocommerce-modempay-gateway.zip).
+2. In WordPress, go to **Plugins → Add New → Upload Plugin**, upload the zip and click **Install Now**.
+3. Click **Activate Plugin**.
 
-### Option 2 - Manual Installation
+<img src="/images/upload-plugin.png" alt="Uploading the plugin zip in WordPress" style={{ width: "auto", height: "auto" }} />
 
-1. Download the latest version of the plugin as a ZIP file [here](https://modempaybucket.s3.eu-west-2.amazonaws.com/wordpress-plugins/woocommerce/woocommerce-modempay-gateway.zip).  
-2. In WordPress, navigate to **Plugins → Add New → Upload Plugin**.  
-3. Upload the ZIP file and click **Install Now**.  
-4. Once installed, click **Activate Plugin**.  
+## Set it up
 
-<img
-  src="/images/upload-plugin.png" alt="Uploading plugin ZIP file" 
-  style={{width: "auto", height: "auto"}}
-/>
----
+1. Go to **WooCommerce → Settings → Payments** and click **Manage** next to Modem Pay.
+2. Paste your **test secret key** (`sk_test_…`) from **Developers → API keys** in your Modem Pay dashboard.
+3. Tick **Enable Modem Pay** and **Test mode**, then save.
+4. Place a test order and pay it on the test checkout.
+5. When it works, paste your **live secret key** (`sk_live_…`), untick **Test mode** and save.
 
-## ⚙️ Configuration
+<img src="/images/payment-list.png" alt="WooCommerce payment methods with Modem Pay listed" />
 
-After activation:
+| Setting | What it does |
+| --- | --- |
+| **Title** and **Description** | What customers see at checkout. |
+| **Payment methods** | Mobile money and cards, mobile money only, or cards only. |
+| **Test mode** | Uses your test key. No real money moves. |
+| **Test secret key** / **Live secret key** | Your `sk_test_` and `sk_live_` keys. Public keys aren't needed. |
+| **Debug log** | Logs requests to **WooCommerce → Status → Logs** (source `modempay`). Keys are never logged. |
 
-1. Go to **WooCommerce → Settings → Payments**.  
-2. Find **Modem Pay** in the list of payment gateways.  
-3. Click **Manage** to open the settings panel.  
+<Tip>
+  Using a restricted key? Give it `payments:write`, `payments:read` and `transactions:read`, plus `refunds:write` if you want to refund from WooCommerce.
+</Tip>
 
-<img src="/images/payment-list.png" alt="WooCommerce payment gateways list with Modem Pay visible" />
+## How orders are confirmed
 
----
+An order is only marked paid after the plugin checks the payment with the Modem Pay API from your server, including the amount and currency. That check happens:
 
-### 🧾 Settings Reference
+- when the customer comes back to your store after paying, and
+- when Modem Pay sends a signed callback to your store, so the order is confirmed even if the customer closes the page.
 
-| Setting | Description |
-|----------|--------------|
-| **Enable/Disable** | Turns the Modem Pay gateway on or off. |
-| **Title** | Label shown to customers during checkout (e.g., “Pay with Modem Pay”). |
-| **Description** | Description shown at checkout to explain the payment method. |
-| **Test Mode** | Enables sandbox transactions for testing. |
-| **Test Public Key** | Public test key from your Modem Pay dashboard. |
-| **Test API Key** | Secret test key for sandbox requests. |
-| **Live Public Key** | Public key for production payments. |
-| **Live API Key** | Secret key for live transactions. |
+You don't need to set up a webhook. Each payment carries its own callback address, signed with your secret key. Callbacks need your site to be on **HTTPS** with a public address; on a local or plain-HTTP site, orders are confirmed when the customer returns.
 
-<img src="/images/modempay-settings.png" alt="Modem Pay WooCommerce settings page" />
+If the amount paid doesn't match the order total, the order goes **on hold** with a note, so you can check it before shipping.
 
----
+## Refunds
 
-## 🧠 Setup Steps
+Open the order, click **Refund** and choose **Refund via Modem Pay**. You can refund in full or in part within **48 hours** of payment. After that, send the customer a [payout](/documentation/payouts/mobile-money) instead.
 
-1. **Enable** the Modem Pay gateway.  
-2. Set a **Title** and **Description** (what users see at checkout).  
-3. Toggle **Test Mode** while testing integration.  
-4. Enter your **Test Keys**.  
-5. Save and place a test order.  
-6. Switch off **Test Mode**, enter your **Live Keys**, and save again.  
+## Troubleshooting
 
-<img src="/images/test-checkout.png" alt="Successful checkout using Modem Pay test mode" />
+| Problem | Fix |
+| --- | --- |
+| Modem Pay doesn't show at checkout | Check it's enabled, the secret key for the current mode is filled in, and your store currency is GMD. The settings page shows a warning if something's missing. |
+| "We couldn't start your payment" | Turn on **Debug log** and check **WooCommerce → Status → Logs**. The order notes also show Modem Pay's reason, such as an amount under GMD 10. |
+| Paid orders stay pending | Your site isn't receiving callbacks, and the customer didn't return to the store. Check your site is on HTTPS and that a firewall or security plugin isn't blocking `/wc-api/modempay_webhook/`. |
+| Refund fails | The payment is older than 48 hours, or your key lacks `refunds:write`. |
 
----
+## Upgrading from 1.x
 
-## ✅ Verify Integration
-
-- Perform a test payment in **Test Mode** to confirm setup.  
-- Switch to **Live Mode** and verify transactions appear in your Modem Pay dashboard.  
-- If payments fail, double-check your API keys and mode selection.
-
-<Callout type="warning">
-Make sure you’re using **test keys** in sandbox mode and **live keys** in production. Mixing them up is the fastest way to confuse both WooCommerce and yourself.
-</Callout>
-
----
-
-## 🧩 Troubleshooting
-
-| Issue | Likely Cause | Solution |
-|--------|---------------|----------|
-| Modem Pay not visible at checkout | Plugin disabled or WooCommerce missing | Enable Modem Pay under **WooCommerce → Settings → Payments** and confirm WooCommerce is active. |
-| Payments not processing | Wrong API keys or test mode still on | Verify your mode and keys match the environment. |
-| Admin notice: “WooCommerce not installed” | Missing dependency | Install and activate WooCommerce first. |
-
----
-
-## 🏁 Summary
-
-Once configured, Modem Pay appears as a checkout option for customers to complete payments seamlessly via mobile money.  
-It’s fast, secure, and works natively within WooCommerce’s order system.
-
+Version 2 replaces the inline pop-up with Modem Pay's hosted checkout, so customers pay after the order is created. Your secret keys carry over. Public keys are no longer used. Check the settings page once after updating.
