@@ -7355,7 +7355,7 @@ Accept secure mobile money payments through Modem Pay’s inline checkout direct
 
 ### Option 2 - Manual Installation
 
-1. Download the latest version of the plugin as a ZIP file [here](https://modempaybucket.s3.eu-west-2.amazonaws.com/wordpress-plugins/woocommerce/woocommerce-modempay-gateway.zip).  
+1. Download the latest version of the plugin as a ZIP file [here](https://modempaybucket.s3.eu-west-2.amazonaws.com/wordpress-plugins/woocommerce/woocommerce-modempay-gateway-2.0.0.zip).  
 2. In WordPress, navigate to **Plugins → Add New → Upload Plugin**.  
 3. Upload the ZIP file and click **Install Now**.  
 4. Once installed, click **Activate Plugin**.  
