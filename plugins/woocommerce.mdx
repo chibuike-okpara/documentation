@@ -9,7 +9,7 @@ Your store currency must be Gambian dalasi (GMD).
 
 ## Install
 
-1. Download the plugin [here](https://modempaybucket.s3.eu-west-2.amazonaws.com/wordpress-plugins/woocommerce/woocommerce-modempay-gateway-2.0.0.zip).
+1. Download the plugin [here](https://modempaybucket.s3.eu-west-2.amazonaws.com/wordpress-plugins/woocommerce/woocommerce-modempay-gateway-2.0.1.zip).
 2. In WordPress, go to **Plugins → Add New → Upload Plugin**, upload the zip and click **Install Now**.
 3. Click **Activate Plugin**.
 
@@ -46,7 +46,9 @@ An order is only marked paid after the plugin checks the payment with the Modem 
 
 You don't need to set up a webhook. Each payment carries its own callback address, signed with your secret key. Callbacks need your site to be on **HTTPS** with a public address; on a local or plain-HTTP site, orders are confirmed when the customer returns.
 
-If the amount paid doesn't match the order total, the order goes **on hold** with a note, so you can check it before shipping.
+Modem Pay charges whole dalasi. If an order total has bututs, such as D1,216.58, the plugin adds a **Rounded up to whole dalasi** line before the customer pays, so the order total and the charge match.
+
+If the amount paid still doesn't match the order total, the order goes **on hold** with a note, so you can check it before shipping.
 
 ## Refunds
 
