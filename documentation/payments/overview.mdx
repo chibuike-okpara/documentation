@@ -40,5 +40,6 @@ To limit the choice for one payment, set `payment_methods` when you create it, f
 ## Every integration, the same rules
 
 - **Minimum amount** is 10 GMD.
+- **Whole dalasi.** Most mobile wallets don't take decimals, so every payment amount is rounded **up** to the next whole dalasi when the payment is created: `1216.58` is charged as `1217`. The rounded amount is what the customer pays and what comes back in `amount` on the payment, the transaction and webhooks. If you check the amount against your own order, round your total up first, or price in whole dalasi.
 - **Confirm payments on your server.** Use the [webhook](/documentation/core/webhooks) or [verify the payment](/documentation/payment-intents/management). Never trust only a redirect or a browser callback.
 - **Keep secret keys on your server.** Browser options use your public key.

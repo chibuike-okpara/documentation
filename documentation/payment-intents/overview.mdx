@@ -22,7 +22,7 @@ Only `amount` is required.
 
 | Field | What it does |
 | --- | --- |
-| `amount` | How much to charge, in GMD. At least 10. |
+| `amount` | How much to charge, in GMD (like `450` or `1216.58`). At least 10. Rounded **up** to a whole dalasi, because most mobile wallets don't take decimals: `1216.58` is charged as `1217`. |
 | `currency` | Defaults to your account's currency. |
 | `title`, `description` | Shown to the customer at checkout. |
 | `customer` | A [customer](/documentation/core/customers) ID. Their saved payment methods are offered. |
