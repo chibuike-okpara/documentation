@@ -228,10 +228,10 @@ A payout that stays `pending` is still being confirmed with the network. We keep
 
 ## The recipient's name
 
-We don't compare `beneficiary_name` with the name registered on the wallet, and a different name doesn't stop the payout. It's passed to the network as the recipient's name. To check a number before you pay, look it up first, where the network supports it. A lookup needs the `transfers:read` permission. Live lookups need a verified account, are limited to 60 an hour per business, and also count towards your [request limit](/documentation/errors#rate-limits).
+We don't compare `beneficiary_name` with the name registered on the wallet, and a different name doesn't stop the payout. It's passed to the network as the recipient's name. To check a number before you pay, look it up first. Lookup works for Afrimoney and all banks, not Wave yet, and returns the registered name as `account_name`. A lookup needs the `transfers:read` permission. Live lookups need a verified account, are limited to 60 an hour per business, and also count towards your [request limit](/documentation/errors#rate-limits).
 
 ```bash cURL
-curl "https://api.modempay.com/v1/transfers/account-lookup/1001/7012345" \
+curl "https://api.modempay.com/v1/transfers/account-lookup/1002/7012345" \
   -H "Authorization: Bearer sk_live_..."
 ```
 
