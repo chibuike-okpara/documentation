@@ -53,11 +53,14 @@ When a request fails, Modem Pay returns an HTTP status of 400 or higher and a JS
 | `CONCURRENCY_LIMIT` | 429 | Too many payouts are already being processed. |
 | `ACCOUNT_THROTTLED` | 429 | Payouts are paused for a while after many rejected payouts. |
 | `INSUFFICIENT_LIQUIDITY` | 503 | Payout capacity is used up for now. Retry shortly. |
+| `TRANSFER_NOT_PROCESSED` | 503 | The payout couldn't be started. Nothing was debited. Retry with the same `Idempotency-Key`. |
+| `DUPLICATE_EXTERNAL_REFERENCE` | 409 | The `external_reference` was already used for another payout on this account. |
+| `INVALID_EXTERNAL_REFERENCE` | 400 | The `external_reference` is too long or has characters that aren't allowed. |
 | `BATCH_TOO_LARGE` | 400 | A bulk payout has too many items. The limit is 1,000. |
 
 ## Rate limits
 
-Requests to `/v1` are limited per business over a rolling 15-minute window. Payouts have their own, stricter limits to protect your balance.
+Requests to `/v1` are limited per business over a rolling 15-minute window. Every request counts, reads included: balance, limits, fee quotes, looking up a payout and account lookups. A bulk payout counts as one request, however many items it has. Payouts have their own, stricter limits to protect your balance.
 
 When you hit a limit you get a `429`:
 

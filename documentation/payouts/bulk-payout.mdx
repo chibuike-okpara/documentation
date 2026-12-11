@@ -264,11 +264,17 @@ curl https://api.modempay.com/v1/transfers/bulk-transfers/e7b2c1a0-4f3d-4e2a-9b1
   to see which ones failed, fix them, and send them again.
 </Tip>
 
+## Limits and modes
+
+- **Up to 1,000 items** per batch.
+- **Networks can be mixed.** Each item has its own `network`, so one batch can pay Wave, Afrimoney and bank accounts together. Every item must be in your account's currency.
+- **Test mode works.** A test batch completes straight away, and each item sends its webhook like a live one.
+
 ## Each payout in the batch
 
 Every item becomes its own payout, with its own status and result:
 
-- **Its own key.** We give each item the `idempotency_key` `bulk:<batch id>:<position>`, where position starts at 0 in the order you sent the list. You can't set per-item keys yourself.
+- **Its own key.** We always give each item the `idempotency_key` `bulk:<batch id>:<position>`, where position starts at 0 in the order you sent the list. You can't set your own per-item keys or `external_reference`; use the position to match items to your list.
 - **Its own webhook.** Each item ends with its own `transfer.succeeded` or `transfer.failed`, carrying `bulk_payout_id` and its `idempotency_key`, so you can match it to your list.
 - **Shared metadata.** The batch's `metadata` is copied onto every item. Items can't have their own.
 - **No double payments.** If our processing is interrupted and picks the batch up again, items already handled are skipped.

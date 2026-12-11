@@ -77,6 +77,8 @@ When you create a restricted key in the dashboard you can set:
 
 You can have up to **5** active full-access keys and **20** active restricted keys per account and mode.
 
+Restricted keys use the same prefixes as full-access keys: `sk_test_` and `sk_live_`. You can't tell them apart by the key itself.
+
 ### Permissions
 
 Each permission is a resource and an access level, like `payments:write`. A `write` permission includes `read` for the same resource.
@@ -86,7 +88,7 @@ Each permission is a resource and an access level, like `payments:write`. A `wri
 | `payments` | View payment intents and payment methods available at checkout | Create, charge, confirm and cancel payment intents |
 | `transactions` | View transactions | — |
 | `refunds` | — | Refund customers **(moves money)** |
-| `transfers` | View payouts, bulk payouts, fees and payout channels | Send and reverse payouts **(moves money)** |
+| `transfers` | View payouts, bulk payouts, fee quotes, payout channels, daily limits and account lookups | Send, reverse and cancel payouts **(moves money)** |
 | `balance` | View balances | — |
 | `customers` | View customers and their saved payment methods | Create, update and delete customers |
 | `payment_methods` | View payment methods and mandates | Create, attach and detach payment methods |

@@ -15,7 +15,7 @@ description: "Send money from your balance to a mobile money wallet."
 | `beneficiary_name` | Yes      | The wallet holder's name, at least 3 characters.                                                                                                         |
 | `narration`        | No       | A note for your records.                                                                                                                                 |
 | `metadata`         | No       | Your own data.                                                                                                                                           |
-| `external_reference` | No     | Your own ID for this payout, like your payroll line ID. You can look the payout up by it later. Keep it unique. |
+| `external_reference` | No     | Your own ID for this payout, like your payroll line ID. Up to 100 characters: letters, digits, `.`, `_`, `:` or `-`. It must be unique for good, per account and mode; reusing one gets a `409` with the code `DUPLICATE_EXTERNAL_REFERENCE`. It comes back on the payout and in its webhooks, and you can look the payout up by it. |
 | `callback_url`     | No       | An HTTPS URL to receive this payout's result **instead of** your account webhook. Leave it out to use your webhook. |
 
 You also send an `Idempotency-Key` header: a unique value of at least 5 characters, like a UUID, for each payout. See [Retries and idempotency](#retries-and-idempotency).
@@ -216,7 +216,7 @@ You can also look it up with `GET /v1/transfers/{external_reference}` if you sen
 | Response | What happened |
 | --- | --- |
 | `400`, `401`, `403`, `404`, `409`, `422`, `429` with no payout in the body | Nothing was sent and nothing left your balance. |
-| `503` saying "Nothing was debited" | Nothing was sent. Retry with the same key. |
+| `503` with the code `TRANSFER_NOT_PROCESSED` | Nothing was sent and nothing was debited. Retry with the same key. |
 | `201` with status `pending` | The amount and fee have left your balance and the payout is being sent. Wait for the webhook. |
 | `201` with status `completed` | Done. |
 | `201` with status `failed` | Nothing was sent. The amount and fee are back in your balance. |
@@ -228,7 +228,7 @@ A payout that stays `pending` is still being confirmed with the network. We keep
 
 ## The recipient's name
 
-We don't compare `beneficiary_name` with the name registered on the wallet, and a different name doesn't stop the payout. It's passed to the network as the recipient's name. To check a number before you pay, look it up first, where the network supports it. Live lookups need a verified account and are limited per hour.
+We don't compare `beneficiary_name` with the name registered on the wallet, and a different name doesn't stop the payout. It's passed to the network as the recipient's name. To check a number before you pay, look it up first, where the network supports it. A lookup needs the `transfers:read` permission. Live lookups need a verified account, are limited to 60 an hour per business, and also count towards your [request limit](/documentation/errors#rate-limits).
 
 ```bash cURL
 curl "https://api.modempay.com/v1/transfers/account-lookup/1001/7012345" \
