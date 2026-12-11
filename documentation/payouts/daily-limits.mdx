@@ -11,7 +11,7 @@ When a payout would go over the limit, one of two things happens:
 - **By default**, the payout is refused with a `429` and no money moves.
 - **With queueing on**, the payout is accepted and **queued**. It is sent automatically after 00:00 GMT, when the new day's limit starts.
 
-Queueing is off unless you ask for it. To turn it on, email [info@modempay.com](mailto:info@modempay.com).
+Queueing is off by default. Only Modem Pay can turn it on for an account; you can't switch it on yourself.
 
 ## Check your limit
 
@@ -52,7 +52,7 @@ A restricted key needs the `transfers:read` permission.
 | `resets_at` | When the next day starts (00:00 GMT). |
 | `source` | `account` if the limit is set on this account, `business` if it's shared by the whole business. |
 | `per_payout_limit` | The most a single payout can be. |
-| `queue.enabled` | Whether payouts over the limit are queued instead of refused. Always present, and `false` unless you've asked for queueing. |
+| `queue.enabled` | Whether payouts over the limit are queued instead of refused. Always present, and `false` unless Modem Pay has turned queueing on for your account. |
 | `queue.count`, `queue.total` | How many payouts are waiting, and their total amount. |
 
 ### Limit headers
