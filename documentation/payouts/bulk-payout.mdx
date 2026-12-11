@@ -264,6 +264,24 @@ curl https://api.modempay.com/v1/transfers/bulk-transfers/e7b2c1a0-4f3d-4e2a-9b1
   to see which ones failed, fix them, and send them again.
 </Tip>
 
+## Each payout in the batch
+
+Every item becomes its own payout, with its own status and result:
+
+- **Its own key.** We give each item the `idempotency_key` `bulk:<batch id>:<position>`, where position starts at 0 in the order you sent the list. You can't set per-item keys yourself.
+- **Its own webhook.** Each item ends with its own `transfer.succeeded` or `transfer.failed`, carrying `bulk_payout_id` and its `idempotency_key`, so you can match it to your list.
+- **Shared metadata.** The batch's `metadata` is copied onto every item. Items can't have their own.
+- **No double payments.** If our processing is interrupted and picks the batch up again, items already handled are skipped.
+
+### If you never get a response
+
+`batch_reference` must be unique for your account. Sending the same batch again returns a `409` and nothing is paid twice. To find the batch, search for its reference:
+
+```bash cURL
+curl "https://api.modempay.com/v1/transfers/bulk-transfers?term=salaries-july-2026" \
+  -H "Authorization: Bearer sk_live_..."
+```
+
 ## Ways to use it
 
 ### Pay salaries

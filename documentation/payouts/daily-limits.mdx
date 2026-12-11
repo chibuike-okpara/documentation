@@ -4,7 +4,7 @@ sidebarTitle: "Daily limits"
 description: "Check how much you can still send today, and what happens to payouts once the daily limit is reached."
 ---
 
-Some accounts have a **daily payout limit**: the most they can send in one day. The day runs from 00:00 to 00:00 GMT. Daily limits apply in live mode only.
+Some accounts have a **daily payout limit**: the most they can send in one day. The day runs from 00:00 to 00:00 GMT. Daily limits apply in live mode only. The limit counts the payout **amounts** only, not the fees.
 
 When a payout would go over the limit, one of two things happens:
 
@@ -32,6 +32,7 @@ A restricted key needs the `transfers:read` permission.
   "remaining_today": "8000.00",
   "resets_at": "2026-11-09T00:00:00.000Z",
   "source": "business",
+  "per_payout_limit": "50000.00",
   "queue": {
     "enabled": true,
     "count": 2,
@@ -50,7 +51,8 @@ A restricted key needs the `transfers:read` permission.
 | `remaining_today` | What you can still send today. |
 | `resets_at` | When the next day starts (00:00 GMT). |
 | `source` | `account` if the limit is set on this account, `business` if it's shared by the whole business. |
-| `queue.enabled` | Whether payouts over the limit are queued instead of refused. |
+| `per_payout_limit` | The most a single payout can be. |
+| `queue.enabled` | Whether payouts over the limit are queued instead of refused. Always present, and `false` unless you've asked for queueing. |
 | `queue.count`, `queue.total` | How many payouts are waiting, and their total amount. |
 
 ### Limit headers
@@ -68,7 +70,7 @@ Live payout responses also carry these headers, so you don't need a separate cal
 
 ### Queueing off
 
-You get a `429` with the code `DAILY_LIMIT_EXCEEDED`. Nothing is taken from your balance. Try again after `resets_at`.
+You get a `429` with the code `DAILY_LIMIT_EXCEEDED`. Nothing is taken from your balance. Try again after `resets_at`. `used_today` and `remaining_today` are worked out **before** the refused payout, so `remaining_today` is the most you could still send.
 
 ```json
 {
@@ -91,11 +93,13 @@ You get a `202` and the payout comes back with the status `queued`:
   "status": "queued",
   "amount": 10000,
   "fee": 100,
+  "currency": "GMD",
   "queued_at": "2026-11-08T16:40:03.000Z",
   "scheduled_for": "2026-11-09T00:00:00.000Z"
 }
 ```
 
+- **It's the full payout object.** `amount` and `fee` are in the account's currency, given in `currency` (GMD).
 - **The money is set aside now.** The amount and fee leave your payout balance when the payout is queued, so you can't spend it twice. Only the sending waits.
 - **First in, first out.** Queued payouts are sent oldest first. A new payout joins the back of the line, even if today's limit has room for it.
 - **They count against the new day.** Payouts sent from the queue use the new day's limit. If the queue is bigger than one day's limit, what doesn't fit waits for the next day.
@@ -122,7 +126,13 @@ curl -X POST "https://api.modempay.com/v1/transfers/5c1d…/cancel" \
 
 The amount and fee go back to your payout balance, the payout's status becomes `cancelled`, and you get a `transfer.cancelled` webhook. You can also cancel from the payout's page in the dashboard.
 
-Only queued payouts can be cancelled. If the payout is already being sent, you get a `409`.
+Only queued payouts can be cancelled. If the payout is already being sent, you get a `409` and nothing changes:
+
+```json
+{
+  "message": "Only queued payouts can be cancelled. This payout is pending."
+}
+```
 
 ## Webhooks
 

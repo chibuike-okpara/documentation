@@ -70,6 +70,10 @@ When you hit a limit you get a `429`:
 
 Wait `retryAfter` seconds before trying again. Responses also carry the standard `RateLimit` headers, so you can slow down before you reach the limit.
 
+This `429` has no `code`. A `429` with a `code`, such as `DAILY_LIMIT_EXCEEDED`, is a payout limit, not a request limit. Either way nothing was sent.
+
+Paying many people at once? Send one [bulk payout](/documentation/payouts/bulk-payout) instead of many single requests. It counts as one request.
+
 Need a higher limit? Email [info@modempay.com](mailto:info@modempay.com) with your expected volume.
 
 ## Retries in the SDKs

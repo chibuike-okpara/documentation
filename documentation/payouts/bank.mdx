@@ -17,7 +17,7 @@ description: "Send money from your balance to a bank account."
 | `metadata`         | No       | Your own data, like an invoice ID.                                                                                                                                 |
 | `callback_url`     | No       | An HTTPS URL to receive this payout's result **instead of** your account webhook. Leave it out to use your webhook.                                                 |
 
-You also send an `Idempotency-Key` header: a unique value, like a UUID, for each payout. If you send the same request again with the same key, for example after a timeout, we return the first payout instead of paying twice.
+You also send an `Idempotency-Key` header: a unique value of at least 5 characters, like a UUID, for each payout. Retries, idempotency, what each response means, limits and fraud holds work the same as for mobile money: see [Retries and idempotency](/documentation/payouts/mobile-money#retries-and-idempotency).
 
 <Tip>
   Not sure what it will cost? [Check the fee](/documentation/payouts/fees)

@@ -15,9 +15,10 @@ description: "Send money from your balance to a mobile money wallet."
 | `beneficiary_name` | Yes      | The wallet holder's name, at least 3 characters.                                                                                                         |
 | `narration`        | No       | A note for your records.                                                                                                                                 |
 | `metadata`         | No       | Your own data.                                                                                                                                           |
+| `external_reference` | No     | Your own ID for this payout, like your payroll line ID. You can look the payout up by it later. Keep it unique. |
 | `callback_url`     | No       | An HTTPS URL to receive this payout's result **instead of** your account webhook. Leave it out to use your webhook. |
 
-You also send an `Idempotency-Key` header: a unique value, like a UUID, for each payout. If you send the same request again with the same key, for example after a timeout, we return the first payout instead of paying twice.
+You also send an `Idempotency-Key` header: a unique value of at least 5 characters, like a UUID, for each payout. See [Retries and idempotency](#retries-and-idempotency).
 
 <Tip>
   Not sure what it will cost? [Check the fee](/documentation/payouts/fees)
@@ -195,15 +196,72 @@ curl -X GET https://api.modempay.com/v1/transfers/45eb796c... \
 ```
 </CodeGroup>
 
+You can look a payout up by its `id`, its `transfer_reference` or your `external_reference`. You can't search by `metadata` or by the `Idempotency-Key`.
+
+## Retries and idempotency
+
+- **Keys don't expire.** A key stays tied to its payout for good, within the account that used it.
+- **Same key, same request:** you get the first payout back, as it is now, whatever its status. Nothing is sent again. "Same request" means the same `amount`, `network` and `account_number`.
+- **Same key, different amount, network or account number:** refused with a `422` (`Idempotency key has already been used for a different transfer.`). Nothing is sent.
+- **A payout that failed keeps its key.** Sending it again with the same key returns the failed payout. To try again, use a new key.
+
+### If you never get a response
+
+Send the same request again with the same `Idempotency-Key`. If the first one reached us, you get that payout back. If it didn't, the payout is made now. Either way nobody is paid twice.
+
+You can also look it up with `GET /v1/transfers/{external_reference}` if you sent one.
+
+### What a response tells you
+
+| Response | What happened |
+| --- | --- |
+| `400`, `401`, `403`, `404`, `409`, `422`, `429` with no payout in the body | Nothing was sent and nothing left your balance. |
+| `503` saying "Nothing was debited" | Nothing was sent. Retry with the same key. |
+| `201` with status `pending` | The amount and fee have left your balance and the payout is being sent. Wait for the webhook. |
+| `201` with status `completed` | Done. |
+| `201` with status `failed` | Nothing was sent. The amount and fee are back in your balance. |
+| `201` with status `pending_review` | Held for review. See [Fraud checks](#fraud-checks). |
+| `202` with status `queued` | Accepted for the next day. See [Daily limits](/documentation/payouts/daily-limits). |
+| A timeout, a dropped connection or any other `5xx` | Not known. Retry with the same key, or look the payout up. |
+
+A payout that stays `pending` is still being confirmed with the network. We keep checking and it ends as `completed` or `failed`, with a webhook. Don't send it again under a new key while it's `pending`.
+
+## The recipient's name
+
+We don't compare `beneficiary_name` with the name registered on the wallet, and a different name doesn't stop the payout. It's passed to the network as the recipient's name. To check a number before you pay, look it up first, where the network supports it. Live lookups need a verified account and are limited per hour.
+
+```bash cURL
+curl "https://api.modempay.com/v1/transfers/account-lookup/1001/7012345" \
+  -H "Authorization: Bearer sk_live_..."
+```
+
+## Limits
+
+- **Per payout:** each account has a most-per-payout amount. Above it you get a `422` with the code `LIMIT_EXCEEDED` and nothing is sent. `GET /v1/transfers/limits` returns it as `per_payout_limit`.
+- **Per day:** some accounts also have a daily limit. See [Daily limits](/documentation/payouts/daily-limits).
+- **Requests:** see [Rate limits](/documentation/errors#rate-limits).
+
+To raise a limit, email [info@modempay.com](mailto:info@modempay.com).
+
 ## Fraud checks
 
-Every payout goes through automatic fraud checks. If one looks unusual:
+Every live payout goes through automatic fraud checks. A payout is held when, for example:
 
-- its status becomes `pending_review`;
+- it looks unusual against your account's normal activity;
+- it's the first payout to a number, sent with an API key or team member added less than 48 hours ago by someone other than the owner.
+
+When a payout is held:
+
+- its status becomes `pending_review` and the amount and fee stay set aside;
 - you get an email and a `transfer.flagged` webhook;
-- no more payouts can go to that number until you review it in the dashboard.
+- no more payouts can go to that number until it's resolved.
 
-Review flagged payouts quickly so your normal payouts aren't held up.
+An owner or admin approves or rejects it on the payout's page in the dashboard. Some holds can only be released by Modem Pay; the dashboard says so, and you can reach us at [info@modempay.com](mailto:info@modempay.com). Held payouts don't time out; they wait until someone decides.
+
+- **Approved:** it's sent, and ends with `transfer.succeeded` or `transfer.failed`.
+- **Rejected:** its status becomes `cancelled`, the amount and fee go back to your balance, and you get `transfer.failed`.
+
+Review held payouts quickly so your normal payouts aren't held up.
 
 ## Common errors
 

@@ -6,6 +6,18 @@ description: "See exactly what a payout will cost before you send it."
 
 Each payout has a fee that depends on the network and the amount. The fee is taken from your payout balance **on top of** the amount, so the recipient always gets the full amount you send.
 
+## How the fee is worked out
+
+- Each network has a percentage rate. Your account may have its own agreed rate.
+- The fee is the amount times the rate, **rounded up to the next whole dalasi**, with a minimum of 1 GMD.
+- There are no amount bands: the same rate applies to every amount.
+
+For example, at 1.5% a 1,178 GMD payout costs 17.67, rounded up to **18 GMD**.
+
+## Is the quote exact?
+
+Yes. The fee check uses the same calculation as the payout itself, for your account and network. It isn't locked, though: if your rate changes between the check and the payout, the payout uses the new rate. Rates change rarely, and the `fee` on the payout object is always what you were charged.
+
 ## Check a fee
 
 `POST /v1/transfers/fees` with the `amount`, `currency` and `network` you plan to use.
@@ -67,6 +79,9 @@ curl -X POST https://api.modempay.com/v1/transfers/fees \
   "fee": 5,
   "currency": "GMD",
   "network": "afrimoney",
+  "channel": "1002",
+  "channel_name": "Afrimoney",
+  "channel_type": "mobile_money",
   "amount": 1000
 }
 ```
