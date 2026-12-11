@@ -61,7 +61,7 @@ The key's mode decides the link's mode. A **live** link also links the business 
 
 If you referred this business to Modem Pay, linking replaces that referral: you're paid only through your platform fee.
 
-You can't link your own business to your platform in live mode: it would only pay itself a platform fee. To collect for yourself, take payments with your own key as usual, without `ModemPay-Account`. In test mode you can link your own business to try the whole flow.
+You can't link your own business to your platform in live mode: it would only pay itself a platform fee. To collect for yourself, take payments with your own key as usual. In live mode, a `ModemPay-Account` header naming your key's own account is ignored, and one naming another of your own accounts is refused with `self_link_not_allowed`. In test mode you can link your own business to try the whole flow.
 
 ## After the business approves
 
