@@ -15,6 +15,7 @@ These come from requests sent with `ModemPay-Account`.
 | 403 | `insufficient_scope` | Your API key lacks `platforms:read` (reads) or `platforms:write` (changes) |
 | 403 | `platform_not_enabled` | Your business isn't an approved platform, or is suspended |
 | 403 | `account_blocked` | Your own business is blocked |
+| 403 | `self_link_not_allowed` | A business tried to approve a live link to its own platform |
 | 403 | `route_not_available_for_platforms` | Platforms can't use this endpoint on a linked account |
 | 403 | `link_not_found` | No link to this account in this mode. Check that `ModemPay-Account` holds the business's `account_id`, not a `link_id` or onboarding link `id`, and that your key's mode matches. |
 | 403 | `link_revoked` | You or the business disconnected the link |
