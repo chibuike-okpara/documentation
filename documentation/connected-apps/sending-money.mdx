@@ -24,7 +24,7 @@ If any is missing, nothing is sent.
     scope=account:read balance:read transfers:write
     ```
 
-    The merchant sees "send money" as a separate option, off until they tick it, and sets their limits before approving. Check the token response's `scope` to see whether they ticked it.
+    The merchant sees "send money" as a separate option, off until they tick it, and sets their limits before approving. Check the token response's `scope` to see whether they ticked it. `GET /v1/apps/account` returns their limits in `transfer_limits` (`daily`, `per_transfer`, `currency`), so you can check a run fits before you send it.
   </Step>
 
   <Step title="Add payees">
