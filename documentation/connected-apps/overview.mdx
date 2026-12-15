@@ -7,7 +7,7 @@ Connected apps let software that serves merchants (accounting, payroll, reportin
 
 <Note>Connected apps are **invite-only** for now. If you build software merchants would connect to Modem Pay, write to [info@modempay.com](mailto:info@modempay.com) and tell us what your app does.</Note>
 
-Connected apps can only **read**. They can't move money, change payout details, or manage a merchant's team, API keys or webhooks.
+Most connected apps only **read**. An app Modem Pay has cleared to send money (for example payroll) can send it only to payees the merchant approved, within limits the merchant set, and only from the app's registered servers. No connected app can change payout details or manage a merchant's team, API keys or webhooks.
 
 ## How it works
 
@@ -24,7 +24,8 @@ Connected apps can only **read**. They can't move money, change payout details, 
 | `account:read` | Business name, account name, currency and verification status: `GET /v1/apps/account` |
 | `balance:read` | The account's balance: `GET /v1/balances` |
 | `payments:read` | Payments and transactions: `GET /v1/payments`, `GET /v1/payments/:id`, `GET /v1/transactions`, `GET /v1/transactions/:id` |
-| `transfers:read` | Transfers and bulk payouts the merchant sends: `GET /v1/transfers/:id`, `GET /v1/transfers/bulk-transfers`, `GET /v1/transfers/bulk-transfers/:id` |
+| `transfers:read` | Transfers and bulk payouts the merchant sends: `GET /v1/transfers/:id`, `GET /v1/transfers/bulk-transfers`, `GET /v1/transfers/bulk-transfers/:id`, and payout channels: `GET /v1/transfers/payout-channels` |
+| `transfers:write` | Send money to approved payees: `POST /v1/transfers`, `POST /v1/transfers/bulk-transfers`, and manage payees: `GET`/`POST /v1/apps/payees`, `DELETE /v1/apps/payees/:id`. Includes `transfers:read`. See [Sending money](#sending-money). |
 
 Any other endpoint answers `403 route_not_available_for_apps`, whatever scopes you hold.
 
@@ -133,6 +134,50 @@ curl https://api.modempay.com/oauth/revoke \
 
 It always answers `200`, whether or not the token existed.
 
+## Sending money
+
+Only apps Modem Pay has cleared can ask for `transfers:write`. Clearing needs a signed partner agreement and the IP addresses of the servers you'll send money from. Requests to send money or change payees from any other address are refused with `403 ip_not_allowed`.
+
+### 1. Ask for it
+
+Add `transfers:write` to `scope`. The merchant sees it as a separate option that's off until they tick it, and must set a **daily limit** (and optionally a **per-transfer limit**) before approving. Check the token response's `scope` to see whether they ticked it.
+
+### 2. Add payees
+
+```bash
+curl https://api.modempay.com/v1/apps/payees \
+  -H "Authorization: Bearer mpat_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{"payees": [
+        {"name": "Awa Jallow", "network": "1001", "account_number": "7012345", "external_id": "emp-17"},
+        {"name": "Lamin Ceesay", "channel": "2001", "account_number": "0012345678"}
+      ]}'
+```
+
+- Up to 500 per request. `network` or `channel` is a payout channel code from `GET /v1/transfers/payout-channels`.
+- New payees start as `pending`. The merchant gets an email and approves them in their dashboard with a confirmation code. Send your whole list once at the start; after that only new people need approving.
+- A payee you've already listed comes back under `already_listed` instead of being added twice.
+- `GET /v1/apps/payees?status=approved` lists them. `DELETE /v1/apps/payees/:id` removes one.
+
+### 3. Send money
+
+Use the normal transfer endpoints with the access token. Every destination must be an approved payee, with the **same channel and the same account number** you added.
+
+```bash
+curl https://api.modempay.com/v1/transfers/bulk-transfers \
+  -H "Authorization: Bearer mpat_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{"batch_reference": "payroll-2026-12", "payouts": [
+        {"amount": "12500", "network": "1001", "account_number": "7012345", "beneficiary_name": "Awa Jallow"},
+        {"amount": "9800", "network": "2001", "account_number": "0012345678", "beneficiary_name": "Lamin Ceesay"}
+      ]}'
+```
+
+- In a bulk payout, each item's channel is read from `network`. In a single transfer, from `channel`, then `network`.
+- Transfers get every check a merchant's own transfer gets: balance, fees, provider rules, holds and reviews.
+- The merchant is emailed for each transfer or batch your app sends, and every transfer records which app sent it.
+- Limits count everything your app sent for that merchant since midnight UTC. A transfer that fails straight away doesn't count.
+
 ## When access ends
 
 | Response | What happened | What to do |
@@ -143,6 +188,12 @@ It always answers `200`, whether or not the token existed.
 | `403 scope_not_granted` | The merchant didn't grant the scope this endpoint needs. | Ask for it in a new authorization. |
 | `403 route_not_available_for_apps` | Connected apps can't use this endpoint. | — |
 | `403 app_suspended` / `grant_suspended` | Modem Pay suspended your app or this connection. | Write to info@modempay.com. |
+| `403 payee_not_approved` | A destination isn't an approved payee, or the channel or number differs from the one you added. | Add the payee and wait for the merchant to approve it. |
+| `403 per_transfer_limit_exceeded` / `daily_limit_exceeded` | Over the merchant's limits for your app. | Ask the merchant to change limits, or send less. |
+| `403 ip_not_allowed` | Money request from an address that isn't registered for your app. | Send from your registered servers, or ask Modem Pay to update them. |
+| `403 limits_not_set` | The merchant hasn't set limits. | Ask the merchant to connect your app again. |
+| `403 app_not_cleared_for_transfers` | Your app isn't cleared to send money. | Write to info@modempay.com. |
+| `503 transfer_limit_unavailable` / `temporarily_unavailable` | Limits couldn't be checked, so nothing was sent. | Retry shortly with the same `Idempotency-Key`. |
 | `429 rate_limited` | More than 300 requests a minute for one merchant. | Wait `retry_after` seconds. |
 | `400 invalid_grant` (token endpoint) | The code or refresh token is invalid, expired or used. | Start a new authorization. |
 | `401 invalid_client` (token endpoint) | Wrong client ID or secret, or the secret was revoked. | Check your credentials. |
