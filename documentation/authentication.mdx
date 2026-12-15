@@ -164,5 +164,5 @@ Errors from key checks include a `code` you can act on:
 ```
 
 <Tip>
-  Keys with an expiry date send an `X-Key-Expires-At` header on every response. Alert on it so a key never expires by surprise.
+  Keys with an expiry date send `X-Key-Expires-At` (ISO 8601) and `X-Key-Days-Remaining` (whole days, rounded up) on every response. Restricted keys also send `X-Key-Restricted: true`. Alert when `X-Key-Days-Remaining` drops below your roll window so a key never expires by surprise.
 </Tip>
