@@ -1,0 +1,155 @@
+---
+title: "Connected apps"
+description: "Let merchants connect your software to their Modem Pay account with OAuth, without sharing API keys."
+---
+
+Connected apps let software that serves merchants (accounting, payroll, reporting, ERP) read a merchant's Modem Pay account with the merchant's permission. The merchant approves your app on a Modem Pay page, chooses which account to connect, and can disconnect it at any time. Your app never sees or stores the merchant's API keys.
+
+<Note>Connected apps are **invite-only** for now. If you build software merchants would connect to Modem Pay, write to [info@modempay.com](mailto:info@modempay.com) and tell us what your app does.</Note>
+
+Connected apps can only **read**. They can't move money, change payout details, or manage a merchant's team, API keys or webhooks.
+
+## How it works
+
+1. **Get set up.** Modem Pay sets up your app for your verified business, with the scopes it may ask for and its exact redirect URIs. You get a **client ID**.
+2. **Create a client secret.** In your dashboard, go to **Developers › Connected Apps** and create a client secret. It's shown once. Keep it on your server in a secrets manager, never in a mobile or browser app, your repository or your logs.
+3. **Send the merchant to Modem Pay.** The merchant signs in, picks an account and approves.
+4. **Exchange the code for tokens** on your server.
+5. **Call the API** with the access token. Refresh it when it expires.
+
+## Scopes
+
+| Scope | What your app can read |
+|---|---|
+| `account:read` | Business name, account name, currency and verification status: `GET /v1/apps/account` |
+| `balance:read` | The account's balance: `GET /v1/balances` |
+| `payments:read` | Payments and transactions: `GET /v1/payments`, `GET /v1/payments/:id`, `GET /v1/transactions`, `GET /v1/transactions/:id` |
+| `transfers:read` | Transfers and bulk payouts the merchant sends: `GET /v1/transfers/:id`, `GET /v1/transfers/bulk-transfers`, `GET /v1/transfers/bulk-transfers/:id` |
+
+Any other endpoint answers `403 route_not_available_for_apps`, whatever scopes you hold.
+
+## 1. Send the merchant to Modem Pay
+
+Create a PKCE pair and a random `state` for each authorization, and keep both in the merchant's session on your server.
+
+```js
+import crypto from "crypto";
+
+const verifier = crypto.randomBytes(48).toString("base64url");
+const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
+const state = crypto.randomBytes(24).toString("base64url");
+```
+
+Then redirect the merchant to:
+
+```
+https://merchant.modempay.com/oauth/authorize
+  ?response_type=code
+  &client_id=mpapp_...
+  &redirect_uri=https://yourapp.com/modempay/callback
+  &scope=account:read balance:read
+  &state=<state>
+  &code_challenge=<challenge>
+  &code_challenge_method=S256
+  &mode=test
+```
+
+| Parameter | Notes |
+|---|---|
+| `response_type` | Always `code`. |
+| `client_id` | Your app's client ID. |
+| `redirect_uri` | Must **exactly** match one of your registered redirect URIs: same scheme, host, path and query, no trailing-slash differences. |
+| `scope` | Space-separated. Only scopes Modem Pay approved for your app. |
+| `state` | Required. Check it matches when the merchant comes back, to stop cross-site request forgery. |
+| `code_challenge` | Required. `base64url(sha256(verifier))`, 43 characters. |
+| `code_challenge_method` | Always `S256`. |
+| `mode` | `live` (default) or `test`. `http://localhost` redirect URIs work only in test mode. |
+
+If the merchant approves, they come back to your redirect URI with `?code=mpac_...&state=...`. If they cancel, you get `?error=access_denied&state=...`.
+
+<Warning>If `client_id` or `redirect_uri` is wrong, Modem Pay shows an error and **doesn't** send the merchant back. Any other problem comes back to your redirect URI as `error` and `error_description`.</Warning>
+
+## 2. Exchange the code for tokens
+
+From your server, within **60 seconds**. A code works once.
+
+```bash
+curl https://api.modempay.com/oauth/token \
+  -u "mpapp_...:mpcs_..." \
+  -d grant_type=authorization_code \
+  -d code=mpac_... \
+  -d redirect_uri=https://yourapp.com/modempay/callback \
+  -d code_verifier=<verifier>
+```
+
+You can also send `client_id` and `client_secret` in the body instead of Basic auth.
+
+```json
+{
+  "access_token": "mpat_live_...",
+  "token_type": "Bearer",
+  "expires_in": 900,
+  "refresh_token": "mprt_live_...",
+  "scope": "account:read balance:read",
+  "account_id": "6f1c...",
+  "mode": "live",
+  "grant_id": "a2b9..."
+}
+```
+
+Store the `refresh_token` encrypted, against the merchant's `account_id`.
+
+## 3. Call the API
+
+```bash
+curl https://api.modempay.com/v1/balances \
+  -H "Authorization: Bearer mpat_live_..."
+```
+
+The request runs as the account the merchant connected. Don't send `ModemPay-Account` with an app token: it's refused.
+
+## 4. Refresh
+
+Access tokens last **15 minutes**. Refresh tokens last **30 days** and **change every time you use one**: always store the new one and throw the old one away.
+
+```bash
+curl https://api.modempay.com/oauth/token \
+  -u "mpapp_...:mpcs_..." \
+  -d grant_type=refresh_token \
+  -d refresh_token=mprt_live_...
+```
+
+<Warning>If a refresh token that was already used is sent again, Modem Pay treats it as stolen and ends **every** token your app holds for that merchant. The merchant then has to approve your app again. Never refresh the same token from two places at once.</Warning>
+
+## 5. Revoke
+
+When a merchant disconnects inside your app, revoke the refresh token. This ends it and every access token issued with it.
+
+```bash
+curl https://api.modempay.com/oauth/revoke \
+  -u "mpapp_...:mpcs_..." \
+  -d token=mprt_live_...
+```
+
+It always answers `200`, whether or not the token existed.
+
+## When access ends
+
+| Response | What happened | What to do |
+|---|---|---|
+| `401 app_token_expired` | The access token is older than 15 minutes. | Refresh. |
+| `401 app_token_revoked` | You revoked it, or a refresh token was reused. | Send the merchant through authorization again. |
+| `401 grant_revoked` | The merchant disconnected your app. | Stop calling for this merchant. |
+| `403 scope_not_granted` | The merchant didn't grant the scope this endpoint needs. | Ask for it in a new authorization. |
+| `403 route_not_available_for_apps` | Connected apps can't use this endpoint. | — |
+| `403 app_suspended` / `grant_suspended` | Modem Pay suspended your app or this connection. | Write to info@modempay.com. |
+| `429 rate_limited` | More than 300 requests a minute for one merchant. | Wait `retry_after` seconds. |
+| `400 invalid_grant` (token endpoint) | The code or refresh token is invalid, expired or used. | Start a new authorization. |
+| `401 invalid_client` (token endpoint) | Wrong client ID or secret, or the secret was revoked. | Check your credentials. |
+
+## Security checklist
+
+- Keep the client secret and refresh tokens on your server only, encrypted at rest (for example with AWS KMS), and never log them.
+- Use a new `state` and PKCE verifier for every authorization, and check `state` on the way back.
+- You can have two client secrets at a time, so you can rotate without downtime: create the new one, deploy it, then revoke the old one.
+- Ask only for the scopes you need. Merchants see every scope on the consent screen.

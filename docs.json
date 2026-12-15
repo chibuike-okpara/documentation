@@ -101,6 +101,10 @@
             ]
           },
           {
+            "group": "Connected apps",
+            "pages": ["documentation/connected-apps/overview"]
+          },
+          {
             "group": "In person",
             "pages": ["documentation/virtual-terminal"]
           },
