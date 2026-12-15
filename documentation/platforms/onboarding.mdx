@@ -93,7 +93,7 @@ https://app.example.gm/modem/linked?link_id=b1e5...&account_id=3f9c1e2a...&state
 
 A live link also links the business in test mode, so a live approval sends this event once per mode (each to that mode's endpoint, with its own `link_id`).
 
-**What to store:** find your record for the business using `state`, and save **`account_id`** on it. That's the value you send as the `ModemPay-Account` header from now on. Save `link_id` too if you'll manage the link (fee changes, disconnecting). See [the IDs you'll work with](/documentation/platforms/overview#the-ids-youll-work-with).
+**What to store:** find your record for the business using `state`, and save **`account_id`** on it. That's the value you send as the `ModemPay-Account` header from now on. Save `link_id` too if you'll manage the link (fee changes, disconnecting). See [the one ID that matters](/documentation/platforms/overview#the-one-id-that-matters).
 
 If the business cancels:
 
@@ -102,8 +102,6 @@ https://app.example.gm/modem/linked?error=access_denied&state=merchant_9921
 ```
 
 If the link expired or was already used, the business is sent to your `refresh_url`. Create a new link and send them there.
-
-You also receive a `platform.link.created` [webhook](/documentation/platforms/webhooks), with your `state` in its data.
 
 ## Check a link
 

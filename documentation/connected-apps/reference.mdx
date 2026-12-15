@@ -1,0 +1,101 @@
+---
+title: "Reference"
+description: "Endpoints, scopes, token lifetimes and error codes for connected apps."
+---
+
+## Endpoints
+
+Base URL: `https://api.modempay.com`. API calls use `Authorization: Bearer <access_token>`.
+
+| Scope | Method | Path |
+|---|---|---|
+| `account:read` | GET | `/v1/apps/account` |
+| `balance:read` | GET | `/v1/balances` |
+| `payments:read` | GET | `/v1/payments`, `/v1/payments/:id`, `/v1/transactions`, `/v1/transactions/:id` |
+| `transfers:read` | GET | `/v1/transfers/:id`, `/v1/transfers/bulk-transfers`, `/v1/transfers/bulk-transfers/:id`, `/v1/transfers/payout-channels` |
+| `transfers:write` | POST | `/v1/transfers`, `/v1/transfers/bulk-transfers`, `/v1/apps/payees` |
+| `transfers:write` | GET | `/v1/apps/payees` (filter with `status`, `limit`, `offset`) |
+| `transfers:write` | DELETE | `/v1/apps/payees/:id` |
+
+`transfers:write` includes everything in `transfers:read`. Any endpoint not listed here returns `403 route_not_available_for_apps`.
+
+## Authorization link
+
+`https://merchant.modempay.com/oauth/authorize` with:
+
+| Parameter | |
+|---|---|
+| `response_type` | Always `code` |
+| `client_id` | Your app's client ID (`mpapp_…`) |
+| `redirect_uri` | Exactly one of your registered redirect URIs |
+| `scope` | Space-separated scopes your app is approved for |
+| `state` | Required. A random value you check on the way back |
+| `code_challenge` | `base64url(sha256(verifier))` |
+| `code_challenge_method` | Always `S256` |
+| `mode` | `live` (default) or `test`. `http://localhost` redirect URIs work only in test |
+
+If `client_id` or `redirect_uri` is wrong, Modem Pay shows an error and doesn't redirect. Other problems come back to your redirect URI as `error` and `error_description`.
+
+## Tokens
+
+| | Looks like | Lasts | Notes |
+|---|---|---|---|
+| Authorization code | `mpac_…` | 60 seconds | Works once |
+| Access token | `mpat_live_…` / `mpat_test_…` | 15 minutes | Send as `Bearer` |
+| Refresh token | `mprt_live_…` / `mprt_test_…` | 30 days | Replaced every time you use it |
+| Client secret | `mpcs_…` | Until revoked | Shown once. Two can be active, for rotation |
+
+`POST /oauth/token` accepts your client ID and secret as HTTP Basic auth or as `client_id` and `client_secret` in the body, form-encoded or JSON.
+
+## Revoke a token
+
+```bash
+curl https://api.modempay.com/oauth/revoke \
+  -u "$CLIENT_ID:$CLIENT_SECRET" \
+  -d token=mprt_live_...
+```
+
+Revoking a refresh token also ends the access tokens issued with it. It always answers `200`.
+
+## Errors
+
+### Token endpoint
+
+| Error | Meaning | What to do |
+|---|---|---|
+| `401 invalid_client` | Wrong client ID or secret, or the secret was revoked | Check your credentials |
+| `400 invalid_grant` | Code or refresh token is expired, used, revoked, or doesn't match `redirect_uri` / `code_verifier` | Start a new authorization |
+| `400 unsupported_grant_type` | `grant_type` isn't `authorization_code` or `refresh_token` | Fix the request |
+
+### API calls
+
+| Error | Meaning | What to do |
+|---|---|---|
+| `401 app_token_expired` | Access token is over 15 minutes old | Refresh |
+| `401 app_token_revoked` | Token revoked, or a refresh token was reused | Send the merchant through authorization again |
+| `401 grant_revoked` | The merchant disconnected your app | Stop calling for this merchant |
+| `403 scope_not_granted` | The merchant didn't grant the scope this endpoint needs | Ask for it in a new authorization |
+| `403 route_not_available_for_apps` | Connected apps can't use this endpoint | Use the endpoints above |
+| `403 app_suspended` / `grant_suspended` | Modem Pay suspended your app or this connection | Write to info@modempay.com |
+| `400 platform_account_not_allowed` | You sent `ModemPay-Account` with an app token | Remove the header |
+| `429 rate_limited` | More than 300 requests a minute for one merchant | Wait `retry_after` seconds |
+
+### Sending money
+
+| Error | Meaning | What to do |
+|---|---|---|
+| `403 payee_not_approved` | A destination isn't an approved payee, or its channel or number differs from the one you added | Add the payee and wait for approval |
+| `403 per_transfer_limit_exceeded` | One payout is above the merchant's per-transfer limit | Send less, or ask the merchant to raise it |
+| `403 daily_limit_exceeded` | Today's total would pass the merchant's daily limit | Wait until tomorrow (UTC), or ask the merchant to raise it |
+| `403 ip_not_allowed` | The request didn't come from a registered server | Send from a registered server, or ask Modem Pay to add it |
+| `403 limits_not_set` | The merchant hasn't set limits | Ask them to connect your app again |
+| `403 app_not_cleared_for_transfers` | No agreement or server addresses on record | Write to info@modempay.com |
+| `409 too_many_pending` | The merchant has 1,000 payees waiting for review | Wait for them to approve or reject some |
+| `503 transfer_limit_unavailable` / `temporarily_unavailable` | Limits couldn't be checked; nothing was sent | Retry shortly with the same `Idempotency-Key` |
+
+## Security checklist
+
+- Keep the client secret and refresh tokens on your server only, encrypted at rest, and never log them.
+- Use a new `state` and PKCE verifier for every authorization, and check `state` on the way back.
+- Rotate secrets without downtime: create a new one, deploy it, then revoke the old one.
+- Ask only for the scopes you need. Merchants see every one.

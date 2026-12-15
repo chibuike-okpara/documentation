@@ -92,17 +92,22 @@
             "group": "Platforms",
             "pages": [
               "documentation/platforms/overview",
+              "documentation/platforms/quickstart",
               "documentation/platforms/onboarding",
               "documentation/platforms/payments",
               "documentation/platforms/refunds",
               "documentation/platforms/webhooks",
-              "documentation/platforms/errors",
-              "documentation/platforms/testing"
+              "documentation/platforms/errors"
             ]
           },
           {
             "group": "Connected apps",
-            "pages": ["documentation/connected-apps/overview"]
+            "pages": [
+              "documentation/connected-apps/overview",
+              "documentation/connected-apps/quickstart",
+              "documentation/connected-apps/sending-money",
+              "documentation/connected-apps/reference"
+            ]
           },
           {
             "group": "In person",

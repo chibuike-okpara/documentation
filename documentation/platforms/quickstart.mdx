@@ -1,0 +1,85 @@
+---
+title: "Quickstart"
+description: "Link a business and take your first payment with a platform fee, in test mode."
+---
+
+By the end you'll have linked a test business to your platform and taken a payment on its account with your fee. Nothing here moves real money.
+
+**You need:** an approved platform (see [Overview](/documentation/platforms/overview#how-it-works)), your **test** secret key (`sk_test_…`), and a second Modem Pay account to act as the business.
+
+<Steps>
+  <Step title="Create an onboarding link">
+    Use your own test key. No `ModemPay-Account` header yet.
+
+    ```bash
+    curl -X POST https://api.modempay.com/v1/platforms/onboarding-links \
+      -H "Authorization: Bearer sk_test_..." \
+      -H "Content-Type: application/json" \
+      -d '{
+        "requested_scopes": ["account:read", "payments:write", "payments:read"],
+        "fee_terms": { "type": "percent", "bps": 150 },
+        "return_url": "http://localhost:3000/linked",
+        "refresh_url": "http://localhost:3000/retry",
+        "state": "business_42"
+      }'
+    ```
+
+    You get back a `url`. It works once and expires in 24 hours. `bps: 150` means 1.5%.
+  </Step>
+
+  <Step title="Approve it as the business">
+    Open the `url` and sign in with your **second** Modem Pay account. Pick an account, check the fee, and click **Approve**.
+
+    You're sent to your `return_url`:
+
+    ```
+    http://localhost:3000/linked?link_id=b1e5...&account_id=3f9c1e2a...&state=business_42
+    ```
+  </Step>
+
+  <Step title="Save the account_id">
+    Find your business record by `state` (`business_42`) and save `account_id` on it.
+
+    In production, also handle the `platform.link.created` [webhook](/documentation/platforms/webhooks): it carries the same `account_id` and `state`, and arrives even if the business closes the page before the redirect.
+  </Step>
+
+  <Step title="Take a payment for the business">
+    Same request as any payment, plus one header:
+
+    ```bash
+    curl -X POST https://api.modempay.com/v1/payments \
+      -H "Authorization: Bearer sk_test_..." \
+      -H "ModemPay-Account: 3f9c1e2a-..." \
+      -H "Content-Type: application/json" \
+      -d '{ "data": { "amount": 5000, "currency": "GMD", "customer_name": "Awa Ceesay", "from_sdk": false } }'
+    ```
+
+    The response includes `payment_link` and `platform_fee_amount` (`"75.00"`: 1.5% of 5,000).
+  </Step>
+
+  <Step title="Pay it and check your fee">
+    Open `payment_link` and pay with a test method. When it succeeds:
+
+    - the business's test balance goes up by the payment, minus your fee and Modem Pay's fee;
+    - your fee appears under **Developers › Platforms › Fees**;
+    - you receive `payment_intent.succeeded` and `platform.fee.credited` if you've set a webhook endpoint.
+  </Step>
+</Steps>
+
+That's the whole flow. Everything else is detail on these five steps.
+
+## Try the edges
+
+- **Refund** part of the payment (if you asked for `refunds:write`) and check your fee is reversed in proportion. See [Refunds](/documentation/platforms/refunds).
+- **Disconnect** from the business's **Settings › Linked platforms**. Your next request returns `link_revoked`.
+- **Ask for too much:** a payment with `platform_fee_amount` above your terms returns `platform_fee_exceeds_terms`.
+
+## Before you go live
+
+- [ ] Keep your secret key and webhook signing secret out of your code.
+- [ ] Verify every webhook signature against the raw request body.
+- [ ] Handle repeated and out-of-order webhook events.
+- [ ] Store `account_id` from the webhook, not only from the redirect.
+- [ ] Show businesses your fee before you send them a link; they'll see it again when they approve.
+
+A business that links in live mode is linked in test mode too, with the same `account_id`, so you can keep testing after launch.

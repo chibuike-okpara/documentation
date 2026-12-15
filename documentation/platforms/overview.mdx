@@ -1,71 +1,79 @@
 ---
-title: "Modem Pay Platforms"
-description: "Collect payments for the businesses on your product. Their money settles to them; you earn your own platform fee."
+title: "Platforms"
+description: "Take payments for the businesses on your product, and earn your own fee on each one."
 ---
 
-Modem Pay Platforms lets a product that serves many businesses (an online store builder, a booking app, a membership system, a hotspot network) collect payments for each of those businesses through one integration.
+**Platforms** is for software that many businesses use to sell: a store builder, a booking app, a school portal, a hotspot network. Each business links its own Modem Pay account to your platform. You create payments for it, the money settles to **its** account, and you earn a **platform fee** on each payment.
 
-Each business you serve links its own Modem Pay account to your platform. Payments you create on its behalf belong to that business and settle to that business's own settlement accounts. You never hold its money. You earn a **platform fee** on each payment, which the business agrees to when it links.
+You never hold a business's money, and you never need its API keys.
+
+## Is Platforms the right fit?
+
+| You want to… | Use |
+|---|---|
+| Take payments for other businesses and earn a fee | **Platforms** (this section) |
+| Read or act on a business's account for it, like payroll or accounting software | [Connected apps](/documentation/connected-apps/overview) |
+| Split your own payments between your own sub-accounts | [Split payments](/documentation/split-payments/overview) |
 
 ## How it works
 
-1. **Apply.** From your Modem Pay dashboard, go to **Developers › Platforms** and apply. Only verified businesses can apply.
-2. **Get approved.** Modem Pay reviews your business and approves you with:
-   - the most you can charge per payment (percent, flat amount and a per-payment cap),
-   - the permissions you can ask businesses for,
-   - the business categories you can link, and
-   - the domains merchants return to after linking.
-3. **Link businesses.** Create an onboarding link and send it to a business. It signs in (or signs up) on a Modem Pay page, sees exactly what you can do and what you charge, and approves.
-4. **Collect payments.** Call the normal Modem Pay API with your own secret key and the `ModemPay-Account` header. The payment is created on the linked business's account, and your fee is taken when it completes.
+```mermaid
+sequenceDiagram
+    participant You as Your platform
+    participant MP as Modem Pay
+    participant B as Business
+    You->>MP: Create an onboarding link
+    You->>B: Send the link
+    B->>MP: Sign in, review your fee, approve
+    MP->>You: Business's account_id (return URL + webhook)
+    You->>MP: Create a payment with ModemPay-Account: account_id
+    MP->>B: Payment settles to the business
+    MP->>You: Your platform fee
+```
 
-## The IDs you'll work with
+<Steps>
+  <Step title="Apply and get approved">
+    In your dashboard, go to **Developers › Platforms** and apply. Modem Pay sets the most you can charge, the permissions you can ask for, and the domains businesses return to.
+  </Step>
+  <Step title="Link a business">
+    Create an onboarding link and send it to the business. It reviews what you can do and what you charge, and approves.
+  </Step>
+  <Step title="Save its account_id">
+    You get the business's `account_id` on your return URL and in a webhook. Store it against the business.
+  </Step>
+  <Step title="Take payments">
+    Call the normal payments API with your own secret key, plus the header `ModemPay-Account: <account_id>`.
+  </Step>
+</Steps>
 
-Three IDs come up, and they're easy to mix up. Only one of them goes in the `ModemPay-Account` header.
+<Tip>The [Quickstart](/documentation/platforms/quickstart) walks through all four steps in test mode in about 15 minutes.</Tip>
 
-| ID | What it is | Where you get it | What you use it for |
-|---|---|---|---|
-| **`account_id`** | The linked business's Modem Pay account | The return URL, the `platform.link.created` webhook (`data.account_id`), or `GET /v1/platforms/links` | **The `ModemPay-Account` header** on every payment, payment link, refund and read for that business. Store this one. |
-| `link_id` | The connection between your platform and that account, in one mode | The return URL, `data.link_id` in webhooks, or `GET /v1/platforms/links` | Reading or disconnecting the link and proposing fee changes: `/v1/platforms/links/:link_id` |
-| Onboarding link `id` | The invitation you sent | The response when you create an onboarding link | Checking whether that invitation was used: `/v1/platforms/onboarding-links/:id` |
+## The one ID that matters
 
-A business that links in live mode is linked in test mode too. Its `account_id` is the same in both modes, but each mode has its own `link_id`.
+**`account_id`** identifies the business's account. It goes in the `ModemPay-Account` header on every request you make for that business, so store it.
 
-<Tip>Store `account_id` against the business in your own database when it links. Look it up by the `state` you sent with the onboarding link.</Tip>
-
-## What the business sees and controls
-
-- The permissions you asked for, in plain words, and what you can never do.
-- Your fee, with an example on a D5,000 payment.
-- That payments settle to its own account.
-- A **Linked platforms** page under Settings where it can see your fee, approve or reject fee changes, and disconnect you at any time.
-
-## What a platform can never do
-
-Whatever permissions a business grants, a platform can never:
-
-- move or pay out money, or create transfers;
-- change settlement accounts, balances, API keys, team members or KYC documents;
-- use split payments or sub-accounts on a linked account;
-- see payments the business takes outside your platform, unless the business grants `payments:read_all`.
+You'll also see a `link_id` (the connection between you and that business, used for fee changes and disconnecting) and the onboarding link's own `id` (the invitation). Neither goes in the header.
 
 ## Fees
 
-| | Who sets it | Who pays it |
+| Fee | Set by | Paid by |
 |---|---|---|
-| Modem Pay processing fee | Modem Pay's normal pricing | The linked business, as for any payment |
-| Platform fee | You, within your approved limits, agreed by the business | Taken from the business's payment before it reaches its balance |
+| Modem Pay's processing fee | Modem Pay's normal pricing | The business, as for any payment |
+| Your platform fee | You, within your approved limits, agreed by the business | Taken from the payment before it reaches the business |
 
-**Modem Pay keeps a share of each platform fee.** The rate is set when you're approved and shown on your Platforms page and on the onboarding link form. The business sees only your fee; your share of it, after Modem Pay's, lands in your own Modem Pay balance and settles like any payment.
+Modem Pay keeps a share of your platform fee; the rate is on your Platforms page. Fees are rounded **down** to 2 decimal places, and the fraction stays with the business.
 
-Platform fees are rounded **down** to 2 decimal places. The fraction goes to the business. Modem Pay's share is also rounded down, and that fraction goes to you.
+## What a platform can never do
+
+Whatever a business approves, a platform can never move or pay out its money, change its settlement accounts, API keys, team or KYC, or use split payments on its account. It sees only the payments it created, unless the business also grants `payments:read_all`.
+
+The business can see your fee and disconnect you at any time under **Settings › Linked platforms**.
 
 ## Next
 
 <CardGroup cols={2}>
-  <Card title="Onboarding businesses" href="/documentation/platforms/onboarding">Create onboarding links and handle the return.</Card>
-  <Card title="Payments and fees" href="/documentation/platforms/payments">Create payments on a linked account.</Card>
-  <Card title="Refunds and chargebacks" href="/documentation/platforms/refunds">How your fee is reversed.</Card>
+  <Card title="Quickstart" href="/documentation/platforms/quickstart">The whole flow in test mode, step by step.</Card>
+  <Card title="Onboarding businesses" href="/documentation/platforms/onboarding">Every option for onboarding links.</Card>
+  <Card title="Taking payments" href="/documentation/platforms/payments">Payments, payment links and your fee.</Card>
   <Card title="Webhooks" href="/documentation/platforms/webhooks">Signed events for your platform.</Card>
-  <Card title="Errors" href="/documentation/platforms/errors">Platform error codes.</Card>
-  <Card title="Testing" href="/documentation/platforms/testing">Try the whole flow in test mode.</Card>
 </CardGroup>

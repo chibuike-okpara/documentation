@@ -1,0 +1,87 @@
+---
+title: "Sending money"
+description: "Pay a merchant's staff or suppliers from their account: only to people they approve, within limits they set."
+---
+
+An app with `transfers:write` can send money from a merchant's account, for example to run payroll. Four things must all be true for any transfer to go through:
+
+1. **Modem Pay has cleared your app:** a signed partner agreement, and the IP addresses of the servers you'll send from.
+2. **The merchant opted in** and set a daily limit (and optionally a per-transfer limit).
+3. **Every destination is a payee the merchant approved.**
+4. **The request comes from one of your registered servers.**
+
+If any is missing, nothing is sent.
+
+<Steps>
+  <Step title="Get cleared">
+    Write to [info@modempay.com](mailto:info@modempay.com). Once the agreement is signed, Modem Pay records it with your server IP addresses and adds `transfers:write` to your app.
+  </Step>
+
+  <Step title="Ask for it when the merchant connects">
+    Add `transfers:write` to `scope` in the [authorize link](/documentation/connected-apps/quickstart):
+
+    ```
+    scope=account:read balance:read transfers:write
+    ```
+
+    The merchant sees "send money" as a separate option, off until they tick it, and sets their limits before approving. Check the token response's `scope` to see whether they ticked it.
+  </Step>
+
+  <Step title="Add payees">
+    Send your list of people to pay, up to 500 at a time:
+
+    ```bash
+    curl https://api.modempay.com/v1/apps/payees \
+      -H "Authorization: Bearer mpat_live_..." \
+      -H "Content-Type: application/json" \
+      -d '{"payees": [
+            {"name": "Awa Jallow", "network": "1001", "account_number": "7012345", "external_id": "emp-17"},
+            {"name": "Lamin Ceesay", "network": "2001", "account_number": "0012345678"}
+          ]}'
+    ```
+
+    - `network` is a payout channel code from `GET /v1/transfers/payout-channels`.
+    - `external_id` is optional: your own ID for the person.
+    - New payees start as `pending`, and someone you've already added comes back under `already_listed`.
+  </Step>
+
+  <Step title="The merchant approves them">
+    The merchant gets an email, checks each name and number under **Settings › Connected Apps**, and approves them, all at once if they like, with a confirmation code.
+
+    Send your whole list once at the start. After that, only new people need approving. Check with `GET /v1/apps/payees?status=approved`.
+  </Step>
+
+  <Step title="Send money">
+    Use the normal transfer endpoints with your access token. One payment:
+
+    ```bash
+    curl https://api.modempay.com/v1/transfers \
+      -H "Authorization: Bearer mpat_live_..." \
+      -H "Idempotency-Key: payroll-2026-12-emp-17" \
+      -H "Content-Type: application/json" \
+      -d '{"amount": "12500", "network": "1001", "account_number": "7012345", "beneficiary_name": "Awa Jallow"}'
+    ```
+
+    Or a whole run as one batch:
+
+    ```bash
+    curl https://api.modempay.com/v1/transfers/bulk-transfers \
+      -H "Authorization: Bearer mpat_live_..." \
+      -H "Content-Type: application/json" \
+      -d '{"batch_reference": "payroll-2026-12", "payouts": [
+            {"amount": "12500", "network": "1001", "account_number": "7012345", "beneficiary_name": "Awa Jallow"},
+            {"amount": "9800", "network": "2001", "account_number": "0012345678", "beneficiary_name": "Lamin Ceesay"}
+          ]}'
+    ```
+  </Step>
+</Steps>
+
+## Rules worth knowing
+
+- **Match exactly.** Each payout must use the same channel and the same account number you added. In a batch, the channel is read from each item's `network`.
+- **Limits are per day.** They count everything your app sent for that merchant since midnight UTC. A transfer that fails straight away doesn't count, and retrying with the same `Idempotency-Key` doesn't count twice.
+- **Normal checks still apply.** Balance, fees, provider rules, holds and reviews work exactly as for the merchant's own transfers.
+- **The merchant is told.** They're emailed for every transfer or batch your app sends, and each transfer records that your app sent it.
+- **Disconnecting clears payees.** If the merchant disconnects and later reconnects, they approve payees again.
+
+When something is refused, the [error codes](/documentation/connected-apps/reference#errors) say exactly why.

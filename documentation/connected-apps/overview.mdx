@@ -1,206 +1,60 @@
 ---
 title: "Connected apps"
-description: "Let merchants connect your software to their Modem Pay account with OAuth, without sharing API keys."
+description: "Let merchants connect your software to their Modem Pay account, without sharing API keys."
 ---
 
-Connected apps let software that serves merchants (accounting, payroll, reporting, ERP) read a merchant's Modem Pay account with the merchant's permission. The merchant approves your app on a Modem Pay page, chooses which account to connect, and can disconnect it at any time. Your app never sees or stores the merchant's API keys.
+**Connected apps** is for software a merchant uses to run their business, such as accounting, reporting or payroll. The merchant clicks "Connect Modem Pay" in your app, approves on a Modem Pay page, and your app gets a token for **their** account. You never see or store their API keys, and they can disconnect you at any time.
 
-<Note>Connected apps are **invite-only** for now. If you build software merchants would connect to Modem Pay, write to [info@modempay.com](mailto:info@modempay.com) and tell us what your app does.</Note>
+<Note>Connected apps are **invite-only** for now. Write to [info@modempay.com](mailto:info@modempay.com) and tell us what your app does.</Note>
 
-Most connected apps only **read**. An app Modem Pay has cleared to send money (for example payroll) can send it only to payees the merchant approved, within limits the merchant set, and only from the app's registered servers. No connected app can change payout details or manage a merchant's team, API keys or webhooks.
+## Is connected apps the right fit?
+
+| You want to… | Use |
+|---|---|
+| Read a merchant's account, or pay their staff or suppliers for them | **Connected apps** (this section) |
+| Take payments for merchants and earn a fee on each one | [Platforms](/documentation/platforms/overview) |
+| Use your own account | Your own [API keys](/documentation/authentication) |
 
 ## How it works
 
-1. **Get set up.** Modem Pay sets up your app for your verified business, with the scopes it may ask for and its exact redirect URIs. You get a **client ID**.
-2. **Create a client secret.** In your dashboard, go to **Developers › Connected Apps** and create a client secret. It's shown once. Keep it on your server in a secrets manager, never in a mobile or browser app, your repository or your logs.
-3. **Send the merchant to Modem Pay.** The merchant signs in, picks an account and approves.
-4. **Exchange the code for tokens** on your server.
-5. **Call the API** with the access token. Refresh it when it expires.
+```mermaid
+sequenceDiagram
+    participant M as Merchant
+    participant App as Your app
+    participant MP as Modem Pay
+    M->>App: Clicks "Connect Modem Pay"
+    App->>MP: Sends the merchant to the consent page
+    M->>MP: Signs in, picks an account, approves
+    MP->>App: Redirects back with a one-time code
+    App->>MP: Exchanges the code for tokens (server to server)
+    App->>MP: Calls the API with the access token
+```
 
-## Scopes
+This is standard OAuth 2.0 with PKCE, so most OAuth libraries work out of the box.
 
-| Scope | What your app can read |
+## What your app can do
+
+| Scope | Your app can |
 |---|---|
-| `account:read` | Business name, account name, currency and verification status: `GET /v1/apps/account` |
-| `balance:read` | The account's balance: `GET /v1/balances` |
-| `payments:read` | Payments and transactions: `GET /v1/payments`, `GET /v1/payments/:id`, `GET /v1/transactions`, `GET /v1/transactions/:id` |
-| `transfers:read` | Transfers and bulk payouts the merchant sends: `GET /v1/transfers/:id`, `GET /v1/transfers/bulk-transfers`, `GET /v1/transfers/bulk-transfers/:id`, and payout channels: `GET /v1/transfers/payout-channels` |
-| `transfers:write` | Send money to approved payees: `POST /v1/transfers`, `POST /v1/transfers/bulk-transfers`, and manage payees: `GET`/`POST /v1/apps/payees`, `DELETE /v1/apps/payees/:id`. Includes `transfers:read`. See [Sending money](#sending-money). |
+| `account:read` | See the business and account name, currency and verification status |
+| `balance:read` | See the balance |
+| `payments:read` | See payments and transactions |
+| `transfers:read` | See transfers and bulk payouts |
+| `transfers:write` | Send money to people the merchant approved, within the merchant's limits. Needs clearance: see [Sending money](/documentation/connected-apps/sending-money). |
 
-Any other endpoint answers `403 route_not_available_for_apps`, whatever scopes you hold.
+No connected app can change payout details, or manage a merchant's team, API keys or webhooks.
 
-## 1. Send the merchant to Modem Pay
+## What the merchant controls
 
-Create a PKCE pair and a random `state` for each authorization, and keep both in the merchant's session on your server.
+- **What you get:** they see every scope in plain words before approving, and sending money is a separate option that's off until they tick it.
+- **Who you can pay:** they approve each payee before you can send them anything.
+- **How much:** they set a daily limit and an optional per-transfer limit.
+- **Whether you stay connected:** they can disconnect you at any time under **Settings › Connected Apps**, and it takes effect at once.
 
-```js
-import crypto from "crypto";
+## Next
 
-const verifier = crypto.randomBytes(48).toString("base64url");
-const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
-const state = crypto.randomBytes(24).toString("base64url");
-```
-
-Then redirect the merchant to:
-
-```
-https://merchant.modempay.com/oauth/authorize
-  ?response_type=code
-  &client_id=mpapp_...
-  &redirect_uri=https://yourapp.com/modempay/callback
-  &scope=account:read balance:read
-  &state=<state>
-  &code_challenge=<challenge>
-  &code_challenge_method=S256
-  &mode=test
-```
-
-| Parameter | Notes |
-|---|---|
-| `response_type` | Always `code`. |
-| `client_id` | Your app's client ID. |
-| `redirect_uri` | Must **exactly** match one of your registered redirect URIs: same scheme, host, path and query, no trailing-slash differences. |
-| `scope` | Space-separated. Only scopes Modem Pay approved for your app. |
-| `state` | Required. Check it matches when the merchant comes back, to stop cross-site request forgery. |
-| `code_challenge` | Required. `base64url(sha256(verifier))`, 43 characters. |
-| `code_challenge_method` | Always `S256`. |
-| `mode` | `live` (default) or `test`. `http://localhost` redirect URIs work only in test mode. |
-
-If the merchant approves, they come back to your redirect URI with `?code=mpac_...&state=...`. If they cancel, you get `?error=access_denied&state=...`.
-
-<Warning>If `client_id` or `redirect_uri` is wrong, Modem Pay shows an error and **doesn't** send the merchant back. Any other problem comes back to your redirect URI as `error` and `error_description`.</Warning>
-
-## 2. Exchange the code for tokens
-
-From your server, within **60 seconds**. A code works once.
-
-```bash
-curl https://api.modempay.com/oauth/token \
-  -u "mpapp_...:mpcs_..." \
-  -d grant_type=authorization_code \
-  -d code=mpac_... \
-  -d redirect_uri=https://yourapp.com/modempay/callback \
-  -d code_verifier=<verifier>
-```
-
-You can also send `client_id` and `client_secret` in the body instead of Basic auth.
-
-```json
-{
-  "access_token": "mpat_live_...",
-  "token_type": "Bearer",
-  "expires_in": 900,
-  "refresh_token": "mprt_live_...",
-  "scope": "account:read balance:read",
-  "account_id": "6f1c...",
-  "mode": "live",
-  "grant_id": "a2b9..."
-}
-```
-
-Store the `refresh_token` encrypted, against the merchant's `account_id`.
-
-## 3. Call the API
-
-```bash
-curl https://api.modempay.com/v1/balances \
-  -H "Authorization: Bearer mpat_live_..."
-```
-
-The request runs as the account the merchant connected. Don't send `ModemPay-Account` with an app token: it's refused.
-
-## 4. Refresh
-
-Access tokens last **15 minutes**. Refresh tokens last **30 days** and **change every time you use one**: always store the new one and throw the old one away.
-
-```bash
-curl https://api.modempay.com/oauth/token \
-  -u "mpapp_...:mpcs_..." \
-  -d grant_type=refresh_token \
-  -d refresh_token=mprt_live_...
-```
-
-<Warning>If a refresh token that was already used is sent again, Modem Pay treats it as stolen and ends **every** token your app holds for that merchant. The merchant then has to approve your app again. Never refresh the same token from two places at once.</Warning>
-
-## 5. Revoke
-
-When a merchant disconnects inside your app, revoke the refresh token. This ends it and every access token issued with it.
-
-```bash
-curl https://api.modempay.com/oauth/revoke \
-  -u "mpapp_...:mpcs_..." \
-  -d token=mprt_live_...
-```
-
-It always answers `200`, whether or not the token existed.
-
-## Sending money
-
-Only apps Modem Pay has cleared can ask for `transfers:write`. Clearing needs a signed partner agreement and the IP addresses of the servers you'll send money from. Requests to send money or change payees from any other address are refused with `403 ip_not_allowed`.
-
-### 1. Ask for it
-
-Add `transfers:write` to `scope`. The merchant sees it as a separate option that's off until they tick it, and must set a **daily limit** (and optionally a **per-transfer limit**) before approving. Check the token response's `scope` to see whether they ticked it.
-
-### 2. Add payees
-
-```bash
-curl https://api.modempay.com/v1/apps/payees \
-  -H "Authorization: Bearer mpat_live_..." \
-  -H "Content-Type: application/json" \
-  -d '{"payees": [
-        {"name": "Awa Jallow", "network": "1001", "account_number": "7012345", "external_id": "emp-17"},
-        {"name": "Lamin Ceesay", "channel": "2001", "account_number": "0012345678"}
-      ]}'
-```
-
-- Up to 500 per request. `network` or `channel` is a payout channel code from `GET /v1/transfers/payout-channels`.
-- New payees start as `pending`. The merchant gets an email and approves them in their dashboard with a confirmation code. Send your whole list once at the start; after that only new people need approving.
-- A payee you've already listed comes back under `already_listed` instead of being added twice.
-- `GET /v1/apps/payees?status=approved` lists them. `DELETE /v1/apps/payees/:id` removes one.
-
-### 3. Send money
-
-Use the normal transfer endpoints with the access token. Every destination must be an approved payee, with the **same channel and the same account number** you added.
-
-```bash
-curl https://api.modempay.com/v1/transfers/bulk-transfers \
-  -H "Authorization: Bearer mpat_live_..." \
-  -H "Content-Type: application/json" \
-  -d '{"batch_reference": "payroll-2026-12", "payouts": [
-        {"amount": "12500", "network": "1001", "account_number": "7012345", "beneficiary_name": "Awa Jallow"},
-        {"amount": "9800", "network": "2001", "account_number": "0012345678", "beneficiary_name": "Lamin Ceesay"}
-      ]}'
-```
-
-- In a bulk payout, each item's channel is read from `network`. In a single transfer, from `channel`, then `network`.
-- Transfers get every check a merchant's own transfer gets: balance, fees, provider rules, holds and reviews.
-- The merchant is emailed for each transfer or batch your app sends, and every transfer records which app sent it.
-- Limits count everything your app sent for that merchant since midnight UTC. A transfer that fails straight away doesn't count.
-
-## When access ends
-
-| Response | What happened | What to do |
-|---|---|---|
-| `401 app_token_expired` | The access token is older than 15 minutes. | Refresh. |
-| `401 app_token_revoked` | You revoked it, or a refresh token was reused. | Send the merchant through authorization again. |
-| `401 grant_revoked` | The merchant disconnected your app. | Stop calling for this merchant. |
-| `403 scope_not_granted` | The merchant didn't grant the scope this endpoint needs. | Ask for it in a new authorization. |
-| `403 route_not_available_for_apps` | Connected apps can't use this endpoint. | — |
-| `403 app_suspended` / `grant_suspended` | Modem Pay suspended your app or this connection. | Write to info@modempay.com. |
-| `403 payee_not_approved` | A destination isn't an approved payee, or the channel or number differs from the one you added. | Add the payee and wait for the merchant to approve it. |
-| `403 per_transfer_limit_exceeded` / `daily_limit_exceeded` | Over the merchant's limits for your app. | Ask the merchant to change limits, or send less. |
-| `403 ip_not_allowed` | Money request from an address that isn't registered for your app. | Send from your registered servers, or ask Modem Pay to update them. |
-| `403 limits_not_set` | The merchant hasn't set limits. | Ask the merchant to connect your app again. |
-| `403 app_not_cleared_for_transfers` | Your app isn't cleared to send money. | Write to info@modempay.com. |
-| `503 transfer_limit_unavailable` / `temporarily_unavailable` | Limits couldn't be checked, so nothing was sent. | Retry shortly with the same `Idempotency-Key`. |
-| `429 rate_limited` | More than 300 requests a minute for one merchant. | Wait `retry_after` seconds. |
-| `400 invalid_grant` (token endpoint) | The code or refresh token is invalid, expired or used. | Start a new authorization. |
-| `401 invalid_client` (token endpoint) | Wrong client ID or secret, or the secret was revoked. | Check your credentials. |
-
-## Security checklist
-
-- Keep the client secret and refresh tokens on your server only, encrypted at rest (for example with AWS KMS), and never log them.
-- Use a new `state` and PKCE verifier for every authorization, and check `state` on the way back.
-- You can have two client secrets at a time, so you can rotate without downtime: create the new one, deploy it, then revoke the old one.
-- Ask only for the scopes you need. Merchants see every scope on the consent screen.
+<CardGroup cols={2}>
+  <Card title="Quickstart" href="/documentation/connected-apps/quickstart">Connect a test account and read its balance, step by step.</Card>
+  <Card title="Sending money" href="/documentation/connected-apps/sending-money">Payees, limits and transfers.</Card>
+  <Card title="Reference" href="/documentation/connected-apps/reference">Endpoints, token lifetimes and every error.</Card>
+</CardGroup>

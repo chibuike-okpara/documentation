@@ -1,0 +1,110 @@
+---
+title: "Quickstart"
+description: "Connect a test merchant account to your app and read its balance."
+---
+
+By the end, a merchant will have connected your app and you'll have read their balance with your own token. Everything runs in test mode.
+
+**You need:** a connected app set up by Modem Pay (you'll have its **client ID**, `mpapp_…`), with `http://localhost:3000/callback` as a redirect URI.
+
+<Steps>
+  <Step title="Create a client secret">
+    In your Modem Pay dashboard, go to **Developers › Connected Apps** and click **Create client secret**. Copy it (`mpcs_…`): it's shown once.
+
+    Keep it on your server only, in a secrets manager or environment variable. Never put it in a browser or mobile app.
+  </Step>
+
+  <Step title="Send the merchant to Modem Pay">
+    Each time a merchant clicks "Connect Modem Pay", create a fresh `state` and PKCE pair, keep them in their session, and redirect them:
+
+    ```js
+    import crypto from "crypto";
+
+    const verifier = crypto.randomBytes(48).toString("base64url");
+    const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
+    const state = crypto.randomBytes(24).toString("base64url");
+    // save verifier and state in the merchant's session
+
+    const url = "https://merchant.modempay.com/oauth/authorize?" + new URLSearchParams({
+      response_type: "code",
+      client_id: process.env.MODEMPAY_CLIENT_ID,
+      redirect_uri: "http://localhost:3000/callback",
+      scope: "account:read balance:read",
+      state,
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      mode: "test",
+    });
+    // redirect the browser to url
+    ```
+
+    `redirect_uri` must match the one registered for your app **exactly**, character for character.
+  </Step>
+
+  <Step title="The merchant approves">
+    They sign in, pick an account, see what your app can do, and click **Allow**. Modem Pay sends them back to:
+
+    ```
+    http://localhost:3000/callback?code=mpac_...&state=...
+    ```
+
+    Check that `state` matches the one you saved. If it doesn't, stop. If they clicked **Cancel**, you get `?error=access_denied` instead.
+  </Step>
+
+  <Step title="Exchange the code for tokens">
+    From your server, within **60 seconds** (a code works once):
+
+    ```bash
+    curl https://api.modempay.com/oauth/token \
+      -u "$CLIENT_ID:$CLIENT_SECRET" \
+      -d grant_type=authorization_code \
+      -d code=mpac_... \
+      -d redirect_uri=http://localhost:3000/callback \
+      -d code_verifier=$VERIFIER
+    ```
+
+    ```json
+    {
+      "access_token": "mpat_test_...",
+      "token_type": "Bearer",
+      "expires_in": 900,
+      "refresh_token": "mprt_test_...",
+      "scope": "account:read balance:read",
+      "account_id": "6f1c...",
+      "mode": "test"
+    }
+    ```
+
+    Save the `refresh_token` (encrypted) against the merchant's `account_id`.
+  </Step>
+
+  <Step title="Call the API">
+    ```bash
+    curl https://api.modempay.com/v1/balances \
+      -H "Authorization: Bearer mpat_test_..."
+    ```
+
+    The request runs as the merchant's connected account. `GET /v1/apps/account` tells you which business and account it is.
+  </Step>
+
+  <Step title="Refresh when the access token expires">
+    Access tokens last **15 minutes**. Get a new one with the refresh token:
+
+    ```bash
+    curl https://api.modempay.com/oauth/token \
+      -u "$CLIENT_ID:$CLIENT_SECRET" \
+      -d grant_type=refresh_token \
+      -d refresh_token=mprt_test_...
+    ```
+
+    You get a new access token **and a new refresh token**. Save the new refresh token and throw the old one away.
+  </Step>
+</Steps>
+
+<Warning>Never use a refresh token twice. If an old one comes back, Modem Pay assumes it was stolen and ends every token you hold for that merchant, who then has to connect your app again. Refresh from one place at a time.</Warning>
+
+## Going live
+
+Drop `mode=test`, use an `https` redirect URI registered for your app, and the same steps give you `mpat_live_…` tokens.
+
+When a merchant disconnects inside your app, revoke their refresh token with `POST /oauth/revoke` (see [Reference](/documentation/connected-apps/reference#revoke-a-token)).
