@@ -109,14 +109,18 @@ This page takes you from sign-up to your first test payment.
 
     When they finish, they come back to your `return_url`. If they cancel, they go to your `cancel_url`.
 
+    Use the `return_url` to show a "thank you" page. Don't use it to decide that the order is paid.
+
   </Step>
 
   <Step title="Confirm the payment with webhooks">
     Add your webhook URL in the dashboard. Modem Pay notifies your server when a payment changes, for example `charge.succeeded` or `charge.cancelled`.
 
-    <Tip>
-    Mark orders as paid **from the webhook**, not from the redirect. Customers sometimes close the page before they get back to your `return_url`, but the webhook still arrives.
-    </Tip>
+    <Warning>
+    **Arriving at your `return_url` is not proof of payment.** It's an ordinary web address: anyone can open it without paying, and anything in it can be typed by hand. Mark orders as paid **from the webhook**, or by [checking the payment](/documentation/payment-intents/management#check-a-payment) on your server. Never from the redirect alone.
+    </Warning>
+
+    The webhook also arrives when a customer closes the page before they get back to your site.
 
   </Step>
 </Steps>

@@ -232,7 +232,7 @@ This page takes you from sign-up to your first test payment.
     Add your webhook URL in the dashboard. Modem Pay notifies your server when a payment changes, for example `charge.succeeded` or `charge.cancelled`.
 
     <Tip>
-    Mark orders as paid **from the webhook**, not from the redirect. Customers sometimes close the page before they get back to your `return_url`, but the webhook still arrives.
+    **Arriving at your `return_url` is not proof of payment.** It's an ordinary web address: anyone can open it without paying, and anything in it can be typed by hand. Mark orders as paid **from the webhook**, or by checking the payment on your server. Never from the redirect alone.
     </Tip>
 
   </Step>
@@ -1507,7 +1507,7 @@ Only `amount` is required.
 | `coupon` | A [coupon](/documentation/core/coupons) ID or name. Its discount is taken off. |
 | `sub_account`, `sub_account_group` | [Split the payment](/documentation/split-payments/initialize-payment) with partners. |
 | `metadata` | Your own data, like an order ID. Comes back on the transaction and every webhook. |
-| `return_url` | Where the customer goes after paying. |
+| `return_url` | Where the customer goes after paying. It is not proof of payment: confirm with the webhook or by looking the payment up on your server before you deliver. |
 | `cancel_url` | Where the customer goes if they cancel. |
 | `callback_url` | Send this payment's events here instead of your webhook. See [Callback URL](/documentation/payment-intents/callback_url). |
 | `skip_url_validation` | Set `true` when `return_url` or `cancel_url` is a mobile app deep link, like `myapp://paid`. |

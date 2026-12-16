@@ -7,6 +7,8 @@ description: "Confirm a payment on your server, see recent payments, and cancel 
 
 Look a payment intent up by its `intent_secret`, which you got when you created it. Do this on your server before you deliver an order, if you're not using webhooks.
 
+This is also what your return page should do. A customer arriving at your `return_url` [doesn't mean they paid](/documentation/payment-intents/overview#the-return-url-is-not-proof-of-payment), so look the payment up first. Use the `intent_secret` you saved for the order, not a value taken from the address.
+
 <CodeGroup>
 ```javascript nodejs
 const intent = await modempay.paymentIntents.retrieve("bfa7eb3ea516ee15f80915a922c00242…");

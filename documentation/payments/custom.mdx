@@ -20,6 +20,8 @@ sequenceDiagram
     S->>S: Mark order paid
 ```
 
+The order is marked paid by the webhook, not by the customer coming back. Your `return_url` is only a page to show: anyone can open it without paying.
+
 ## Complete example
 
 A small Express app: a checkout button, a page to come back to, and a webhook endpoint.

@@ -50,6 +50,8 @@ Anyone can edit a form in their browser, including the amount. So **before you d
 - receive the `charge.succeeded` [webhook](/documentation/core/webhooks) and check its `amount`, or
 - look the payment up with your secret key.
 
+The same goes for your `return_url`. Anyone can open that address without paying, so reaching it [is not proof of payment](/documentation/payment-intents/overview#the-return-url-is-not-proof-of-payment).
+
 <Tip>
   Want customers to pay without leaving your page? Use the [pay button](/documentation/payments/drop-in) or the [checkout pop-up](/documentation/payments/modem-inline) instead. Both are just as easy.
 </Tip>

@@ -77,6 +77,6 @@ Use the callbacks to stay on the page, like a single-page app. Use the URLs for 
 
 ## Confirm on your server
 
-A browser callback can be faked. Before you deliver anything, check the payment on your server, either from the `charge.succeeded` [webhook](/documentation/core/webhooks) or by [looking it up](/documentation/core/transactions#get-a-transaction) with your secret key.
+A browser callback can be faked, and anyone can open your `return_url` without paying. Before you deliver anything, check the payment on your server, either from the `charge.succeeded` [webhook](/documentation/core/webhooks) or by [looking it up](/documentation/core/transactions#get-a-transaction) with your secret key.
 
 See a full example with a "verifying…" state: [CodePen](https://codepen.io/mercury-sms/embed/EaYNGOv?default-tab=html%2Cresult).

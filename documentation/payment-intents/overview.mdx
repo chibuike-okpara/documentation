@@ -33,7 +33,7 @@ Only `amount` is required.
 | `coupon` | A [coupon](/documentation/core/coupons) ID or name. Its discount is taken off. |
 | `sub_account`, `sub_account_group` | [Split the payment](/documentation/split-payments/initialize-payment) with partners. |
 | `metadata` | Your own data, like an order ID. Comes back on the transaction and every webhook. |
-| `return_url` | Where the customer goes after paying. |
+| `return_url` | Where the customer goes after paying. It is [not proof of payment](#the-return-url-is-not-proof-of-payment). |
 | `cancel_url` | Where the customer goes if they cancel. |
 | `callback_url` | Send this payment's events here instead of your webhook. See [Callback URL](/documentation/payment-intents/callback_url). |
 | `skip_url_validation` | Set `true` when `return_url` or `cancel_url` is a mobile app deep link, like `myapp://paid`. |
@@ -61,6 +61,27 @@ Only `amount` is required.
 | `intent_secret` | Use it to [look the intent up](/documentation/payment-intents/management#check-a-payment) later. Keep it on your server. |
 | `expires_at` | After this, the link stops working and you get `payment_intent.expired`. |
 | `status` | Where the payment stands. See below. |
+
+## The return URL is not proof of payment
+
+After paying, the customer is sent to your `return_url`. Checkout may add `transaction_id` and `status` to it, like this:
+
+```
+https://yoursite.com/payment/success?transaction_id=TXN123&status=completed
+```
+
+That address is for showing the right page. It proves nothing. Anyone can open it without paying, change the values in it, or share it with someone else.
+
+<Warning>
+  Never deliver an order, issue a code or top up a balance because someone reached your `return_url`. If you do, anyone who learns the address gets your product for free.
+</Warning>
+
+Before you deliver, confirm the payment on your server, in one of two ways:
+
+- **Webhook.** Deliver when you receive `charge.succeeded` and its [signature checks out](/documentation/core/webhooks#verify-the-signature).
+- **Look it up.** On your return page, [check the payment](/documentation/payment-intents/management#check-a-payment) with the `intent_secret` you saved for that order, using your secret key.
+
+Either way, check that the `status` is `successful` and the `amount` matches the order, and deliver each payment only once.
 
 ## Statuses
 
