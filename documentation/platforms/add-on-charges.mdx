@@ -32,7 +32,7 @@ If the customer pays the Modem Pay fee on top, nothing is taken from either side
 
 Create the payment the same way as any other [payment on a linked account](/documentation/platforms/payments), and add an `add_ons` list.
 
-`amount` is always **the total the customer pays**, add-ons included.
+`amount` is always **the total the customer pays**, add-ons included. Whole numbers are fine: send `1000` and `200`, not `"1000.00"`.
 
 ```bash
 curl -X POST https://api.modempay.com/v1/payments \
@@ -87,7 +87,8 @@ Send the customer to `payment_link` as usual.
 |---|---|
 | Who can send it | Your platform only, with the `ModemPay-Account` header |
 | Labels | Each `label` must be one of the charges approved for your platform, spelled the same way |
-| Amounts | More than 0, with at most 2 decimal places |
+| Amounts | More than 0. Whole numbers are fine; decimals are optional, up to 2 places. |
+| Rounding | As with every payment, `amount` is rounded up to the next whole number. Add-ons are kept as sent, and the difference goes to the business's item. A total of 1,000.50 with a 200 add-on becomes 1,001: 801 item, 200 add-on. |
 | Lines | Up to 5 per payment, each label once |
 | Item amount | What's left for the business must be at least 1.00 |
 | Limit | Add-ons can't be more than a set percentage of the item amount. The default is 100%, so the add-ons can't be bigger than the item itself. |
