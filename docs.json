@@ -95,6 +95,7 @@
               "documentation/platforms/quickstart",
               "documentation/platforms/onboarding",
               "documentation/platforms/payments",
+              "documentation/platforms/add-on-charges",
               "documentation/platforms/refunds",
               "documentation/platforms/webhooks",
               "documentation/platforms/errors"

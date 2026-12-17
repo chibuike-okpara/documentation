@@ -157,6 +157,8 @@ def modem_hook():
 | `payment_intent.failed` | A payment you created failed |
 | `platform.fee.credited` | Your fee for a payment reached your balance |
 | `platform.fee.reversed` | Part of your fee was returned after a refund or chargeback |
+| `platform.addon.credited` | Your [add-on charge](/documentation/platforms/add-on-charges) for a payment reached your balance |
+| `platform.addon.reversed` | An add-on was taken back after a chargeback, or an owed amount was collected |
 | `refund.created` | A payment you created was refunded |
 | `chargeback.created` | A payment you created was disputed |
 

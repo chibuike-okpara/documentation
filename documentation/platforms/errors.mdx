@@ -36,6 +36,29 @@ These come from requests sent with `ModemPay-Account`.
 | 409 | `platform_fee_account_missing` | You have no account in this currency to receive the fee |
 | 409 | `fee_terms_unavailable` | The link's terms are changing. Try again in a moment. |
 
+## Add-on charges
+
+These come from payments created with [`add_ons`](/documentation/platforms/add-on-charges).
+
+| Status | Code | Meaning |
+|---|---|---|
+| 400 | `add_ons_not_allowed` | `add_ons` was sent without `ModemPay-Account`. Only a platform acting on a linked account can add charges. |
+| 403 | `add_ons_not_enabled` | Add-on charges aren't switched on for your platform. Contact Modem Pay. |
+| 400 | `add_ons_invalid` | `add_ons` isn't a list of `{ label, amount }`, has more than 5 lines, a bad amount, or the same label twice |
+| 400 | `add_on_label_not_allowed` | The label isn't one of the charges approved for your platform |
+| 400 | `add_ons_exceed_amount` | `amount` is the total the customer pays, so it must be more than the add-ons, leaving at least 1.00 for the business |
+| 400 | `add_ons_over_limit` | The add-ons are above the percentage of the item amount your platform is allowed |
+| 400 | `add_ons_with_splits` | Add-ons can't be combined with split payments |
+| 400 | `add_ons_with_coupon` | Add-ons can't be combined with a coupon |
+| 409 | `add_on_account_missing` | You have no account in this currency to receive the add-on |
+| 400 | `refund_exceeds_item_amount` | A refund on a payment with add-ons went above the item amount. The message says how much can still be refunded. |
+
+## Amounts you owe
+
+| Status | Code | Meaning |
+|---|---|---|
+| 403 | `platform_debt_hold` | Your platform owes for a reversed fee or add-on, so transfers and payouts are on hold. `owed_amount` says how much. The hold ends when it's cleared. |
+
 ## Onboarding and fee changes
 
 | Status | Code | Meaning |

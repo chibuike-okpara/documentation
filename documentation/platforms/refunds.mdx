@@ -33,6 +33,10 @@ Using the 5,000 GMD example from [Taking payments](/documentation/platforms/paym
 
 Each refund is worked out against the running total, so several partial refunds add up to exactly the original fee, and the original split, once the payment is fully refunded. A cent of rounding may fall on either refund.
 
+### Payments with add-on charges
+
+On a payment with [add-on charges](/documentation/platforms/add-on-charges), the business can refund up to the item amount only. The add-on is in your balance, so refunding it to the customer is up to you.
+
 ## Chargebacks
 
 If a customer disputes a payment and the dispute goes against the business, your part of the platform fee is taken back for Modem Pay to cover the loss. The business's chargeback is handled as for any other payment.
@@ -42,6 +46,8 @@ If a customer disputes a payment and the dispute goes against the business, your
 If your platform balance can't cover a reversal at that moment, the amount is recorded as owed and taken from your next platform earnings. Modem Pay checks for owed amounts every 15 minutes. The business gets its money back as soon as it's collected.
 
 Owed amounts show in **Developers → Platforms → Fees**, marked as owed to the business or to Modem Pay.
+
+While anything is owed, your own transfers and payouts are on hold. New transfers are refused with `platform_debt_hold`, and payouts already queued wait. Payments keep coming in, and the hold ends by itself once the owed amount is cleared. Your linked businesses are not affected.
 
 ## Webhooks
 
