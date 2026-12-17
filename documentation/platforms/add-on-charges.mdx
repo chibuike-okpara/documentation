@@ -105,6 +105,8 @@ A request that breaks a rule is refused and no payment is created. See the [erro
 
 The customer always sees that the add-on comes from you and not from the business.
 
+If the business disconnects your platform before the customer pays, no add-on is taken and the whole payment goes to the business.
+
 ## When the payment succeeds
 
 The business is credited for the item and your balance is credited for the add-on at the same moment. You receive a `platform.addon.credited` [webhook](/documentation/platforms/webhooks):
@@ -177,10 +179,10 @@ You receive a `platform.addon.reversed` webhook:
 
 When your balance is too low to give an add-on back, the rest is recorded as owed.
 
-- Modem Pay collects it from your next earnings, checking every 15 minutes.
+- Modem Pay collects it from your balance and your next earnings, usually within seconds of money arriving.
 - **While anything is owed, your transfers and payouts are on hold.** New transfers are refused with `platform_debt_hold` and the amount owed; payouts already queued wait.
 - Payments keep coming in as normal, for you and for your linked businesses.
-- The hold ends by itself as soon as the owed amount reaches zero.
+- The hold ends by itself as soon as the owed amount reaches zero. If a transfer is refused and your balance covers what you owe, try again a moment later.
 
 Your linked businesses are never held for an amount your platform owes.
 
