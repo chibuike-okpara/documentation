@@ -44,10 +44,10 @@ These come from payments created with [`add_ons`](/documentation/platforms/add-o
 |---|---|---|
 | 400 | `add_ons_not_allowed` | `add_ons` was sent without `ModemPay-Account`. Only a platform acting on a linked account can add charges. |
 | 403 | `add_ons_not_enabled` | Add-on charges aren't switched on for your platform. Contact Modem Pay. |
-| 400 | `add_ons_invalid` | `add_ons` isn't a list of `{ label, amount }`, has more than 5 lines, an amount that isn't above 0 or has more than 2 decimal places, or the same label twice |
+| 400 | `add_ons_invalid` | `add_ons` isn't a list of `{ label, amount }` or `{ label, percentage }`, has more than 5 lines, a line with both or neither, an amount that isn't above 0 or has more than 2 decimal places, a percentage outside 0 to 100 or too small to come to 0.01, or the same label twice |
 | 400 | `add_on_label_not_allowed` | The label isn't one of the charges approved for your platform |
 | 400 | `add_ons_exceed_amount` | `amount` is the total the customer pays, so it must be more than the add-ons, leaving at least 1.00 for the business |
-| 400 | `add_ons_over_limit` | The add-ons are above the percentage of the item amount your platform is allowed |
+| 400 | `add_ons_over_limit` | The add-ons, fixed and percentage together, are above the percentage of the item amount your platform is allowed |
 | 400 | `add_ons_with_splits` | Add-ons can't be combined with split payments |
 | 400 | `add_ons_with_coupon` | Add-ons can't be combined with a coupon |
 | 409 | `add_on_account_missing` | You have no account in this currency to receive the add-on |

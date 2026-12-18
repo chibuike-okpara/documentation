@@ -3,7 +3,7 @@ title: "Add-on charges"
 description: "Charge the customer for delivery, packaging or a service fee on top of the business's price, and receive that part in your own balance."
 ---
 
-An add-on charge is an amount your platform adds on top of what the business is selling. The customer pays one total. The business gets paid for its item, and the add-on goes to your platform's balance.
+An add-on charge is an amount your platform adds on top of what the business is selling, either a fixed amount or a percentage of the item. The customer pays one total. The business gets paid for its item, and the add-on goes to your platform's balance.
 
 A typical case is a marketplace that delivers: the shop sells a meal for 800, you charge 200 for delivery, and the customer pays 1,000 once.
 
@@ -81,17 +81,51 @@ The response tells you how the total was divided:
 
 Send the customer to `payment_link` as usual.
 
+## Charge a percentage instead of a fixed amount
+
+An add-on can be a percentage of the item amount. Send `percentage` in place of `amount`:
+
+```json
+"add_ons": [
+  { "label": "Service fee", "percentage": 2 }
+]
+```
+
+`amount` is still the total the customer pays, and the percentage is worked out on the business's item, not on that total. So to add 2% to a 1,000 item, send `amount: 1020`:
+
+| You send | Item amount | Add-on |
+|---|---|---|
+| `amount: 1020`, 2% | 1,000.00 | 20.00 |
+| `amount: 1030`, 3% | 1,000.00 | 30.00 |
+| `amount: 100`, 3% | 97.09 | 2.91 |
+
+The last row shows what happens when you send a total without adding the percentage yourself: the customer still pays exactly 100, and it is divided so that the add-on is 3% of the item.
+
+The response gives you the amount that was worked out, next to the percentage you asked for:
+
+```json
+"item_amount": "1000.00",
+"add_on_total": "20.00",
+"add_ons": [{ "label": "Service fee", "amount": "20.00", "percentage": "2" }]
+```
+
+You can mix both kinds in one payment. A total of 1,000 with a fixed 150 delivery charge and a 2.5% service fee becomes an 829.27 item, 150.00 for delivery and 20.73 for the service fee.
+
+The amount is fixed when the payment is created. The customer, the business and your webhooks all see the amount, exactly as for a fixed add-on.
+
 ## The rules for `add_ons`
 
 | Rule | Detail |
 |---|---|
 | Who can send it | Your platform only, with the `ModemPay-Account` header |
 | Labels | Each `label` must be one of the charges approved for your platform, spelled the same way |
+| Amount or percentage | Each line has an `amount` or a `percentage`, never both |
 | Amounts | More than 0. Whole numbers are fine; decimals are optional, up to 2 places. |
+| Percentages | More than 0, up to 100, with at most 2 decimal places (`2`, `2.5`, `0.75`). Worked out on the item amount and rounded down to 2 decimal places, so the add-on is never more than its percentage. |
 | Rounding | As with every payment, `amount` is rounded up to the next whole number. Add-ons are kept as sent, and the difference goes to the business's item. A total of 1,000.50 with a 200 add-on becomes 1,001: 801 item, 200 add-on. |
 | Lines | Up to 5 per payment, each label once |
 | Item amount | What's left for the business must be at least 1.00 |
-| Limit | Add-ons can't be more than a set percentage of the item amount. The default is 100%, so the add-ons can't be bigger than the item itself. |
+| Limit | Add-ons can't be more than a set percentage of the item amount. The default is 100%, so the add-ons can't be bigger than the item itself. Fixed and percentage lines count together, and percentages that add up to more than the limit are refused. |
 | Not combined with | Split payments or coupons |
 | Your account | You need an account in the payment's currency to receive the add-on |
 
