@@ -16,6 +16,7 @@ A payment link opens a Modem Pay checkout page for a product, a service or a don
 | `title` | No | Shown at the top of the checkout page. |
 | `description` | No | What the customer is paying for. |
 | `amount` | No | A fixed price. **Leave it out** to let the customer type any amount, which is good for donations and tips. |
+| `suggested_amounts` | No | For a donation link (`type: "donations"`) with no fixed `amount`: up to 5 whole amounts shown as quick buttons, for example `[1450, 3620, 7240]`. Each must be at least 10. Donors can still type any other amount. Leave it out for the standard 100, 250, 500 and 1,000; send `null` to go back to them. You can also set this on the link's edit page in the dashboard. |
 | `currency` | Yes | `GMD`. |
 | `redirect_url` | No | Where the customer goes after paying. |
 | `cancel_url` | No | Where the customer goes if they cancel. |
