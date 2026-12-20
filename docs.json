@@ -37,7 +37,8 @@
               "documentation/payments/drop-in",
               "documentation/payments/modem-inline",
               "documentation/payments/html-checkout",
-              "documentation/payments/custom"
+              "documentation/payments/custom",
+              "documentation/payments/collection-channels"
             ]
           },
           {

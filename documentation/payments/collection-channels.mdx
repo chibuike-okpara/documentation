@@ -1,0 +1,82 @@
+---
+title: "Collection channels"
+sidebarTitle: "Collection channels"
+description: "See which mobile wallets your account can collect payments from right now."
+---
+
+A **collection channel** is a mobile wallet you can collect a payment from, like Wave or Afrimoney. The list changes over time: new channels are added, and a channel can be switched off for a while if its provider has problems. Ask for the list instead of hard-coding it.
+
+## List channels
+
+`GET /v1/payments/gateways`
+
+```bash cURL
+curl "https://api.modempay.com/v1/payments/gateways" \
+  -H "Authorization: Bearer sk_test_..."
+```
+
+A restricted key needs the `payments:read` permission.
+
+There are no filters. The list follows the key you call with: a test key returns the channels you can use in test mode, a live key returns the ones you can use in live mode.
+
+Only channels that are switched on for your account right now are returned, in the order we suggest showing them to customers.
+
+### Response
+
+The response is a plain list. It is not wrapped in `data`.
+
+```json
+[
+  {
+    "id": "3f6c2a1e-8d4b-4c7a-9e21-5b0d7a4f1c22",
+    "group": "wallet",
+    "name": "Wave",
+    "tag": "wave",
+    "logo": "https://...",
+    "requires_pin": false
+  },
+  {
+    "id": "a91d4e07-2c5f-4b38-8a6d-0e7c3b5f9d14",
+    "group": "wallet",
+    "name": "Afrimoney",
+    "tag": "afrimoney",
+    "logo": "https://...",
+    "requires_pin": false
+  },
+  {
+    "id": "c2b87f43-6e1a-4d90-b3f5-7a8e2d4c6b01",
+    "group": "wallet",
+    "name": "QMoney",
+    "tag": "qmoney",
+    "logo": "https://...",
+    "requires_pin": true
+  }
+]
+```
+
+<Note>The channels above are examples. Always use what the API returns.</Note>
+
+| Field          | What it is                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| `id`           | The channel's ID.                                                                            |
+| `group`        | The kind of channel. This list returns `wallet` only.                                        |
+| `name`         | A name you can show your customers.                                                          |
+| `tag`          | The value you send as `network` when you charge this wallet.                                 |
+| `logo`         | The channel's logo. Can be `null`.                                                           |
+| `requires_pin` | `true` when the customer approves the payment with a PIN or one-time code.                    |
+
+Cards are not in this list. Whether your account can take card payments is set on the account, not here.
+
+## Use it in your app
+
+- **Build your payment screen from it.** Show only the channels in the list, so customers can't pick one that's unavailable.
+- **Send `tag` as `network`.** When you charge a wallet yourself with [direct charge](/documentation/payment-intents/direct-charge), set `network` to the channel's `tag`.
+- **Don't collect PINs yourself.** Whatever `requires_pin` says, send the customer to the `payment_link` you get back. They enter any code there.
+- **Cache it for a few minutes.** It changes rarely, but don't keep it for days.
+- **Handle a channel being switched off.** If you charge a channel that's off, you get a `400` with "This payment option isn't available for this payment. Choose another way to pay.", and nothing is charged. Offer another channel.
+
+<Note>
+  You only need this list when you build your own payment screen. Hosted
+  checkout, payment links and the drop-in already show the right channels for
+  your account.
+</Note>
