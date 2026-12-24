@@ -107,4 +107,3 @@
 ## Plugins and frameworks: WordPress
 
 - [WooCommerce](https://docs.modempay.com/plugins/woocommerce): Accept Wave, Afrimoney, QMoney, APS, Yonna and cards in your WooCommerce store.
-- [WordPress payment form](https://docs.modempay.com/plugins/payment-form)

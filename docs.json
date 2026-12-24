@@ -154,7 +154,7 @@
           },
           {
             "group": "WordPress",
-            "pages": ["plugins/woocommerce", "plugins/payment-form"]
+            "pages": ["plugins/woocommerce"]
           }
         ]
       },
@@ -237,6 +237,10 @@
     }
   },
   "redirects": [
+    {
+      "source": "/plugins/payment-form",
+      "destination": "/plugins/woocommerce"
+    },
     {
       "source": "/documentation/sessions/sessions",
       "destination": "/documentation/payment-intents/create"
