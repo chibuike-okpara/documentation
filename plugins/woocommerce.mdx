@@ -9,7 +9,7 @@ Your store currency must be Gambian dalasi (GMD).
 
 ## Install
 
-1. Download the plugin [here](https://modempaybucket.s3.eu-west-2.amazonaws.com/wordpress-plugins/woocommerce/woocommerce-modempay-gateway-2.0.1.zip).
+1. Download the plugin [here](https://modempaybucket.s3.eu-west-2.amazonaws.com/wordpress-plugins/woocommerce/woocommerce-modempay-gateway-2.0.2.zip).
 2. In WordPress, go to **Plugins → Add New → Upload Plugin**, upload the zip and click **Install Now**.
 3. Click **Activate Plugin**.
 
@@ -63,7 +63,8 @@ Wave and Afrimoney payments can be refunded this way. For other methods, or afte
 | Modem Pay doesn't show at checkout | Check it's enabled, the secret key for the current mode is filled in, and your store currency is GMD. The settings page shows a warning if something's missing. |
 | "We couldn't start your payment" | Turn on **Debug log** and check **WooCommerce → Status → Logs**. The order notes also show Modem Pay's reason, such as an amount under GMD 10. |
 | Paid orders stay pending | Your site isn't receiving callbacks, and the customer didn't return to the store. Check your site is on HTTPS and that a firewall or security plugin isn't blocking `/wc-api/modempay_webhook/`. |
-| Refund fails | The payment is more than 30 days old, was paid with a method that can't be refunded, is under GMD 10, your balance is too low, or your key lacks `refunds:write`. The message shows Modem Pay's reason. Plugin 2.0.1 may still add a line about 48 hours; the limit is 30 days. |
+| Refund fails | The payment is more than 30 days old, was paid with a method that can't be refunded, is under GMD 10, your balance is too low, or your key lacks `refunds:write`. The message shows Modem Pay's reason. Plugin 2.0.1 and older also mention 48 hours; the limit is 30 days, so update the plugin. |
+| "Modem Pay didn't give a clear answer" on a refund | Your store lost contact while the refund was being sent, so it may have gone through. Check the payment in your Modem Pay dashboard before you refund again. |
 
 ## Upgrading from 1.x
 
