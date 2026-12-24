@@ -15,13 +15,13 @@ curl -X POST https://api.modempay.com/v1/transactions/refund \
   -d '{ "reference": "VOAO1CFEN7", "amount": 2500 }'
 ```
 
-`reference` is the transaction's reference or id. Leave out `amount` to refund in full. Refunds follow the same rules as any [refund](/documentation/payment-intents/refund).
+`reference` is the transaction's reference or id. Leave out `amount` to refund in full. Refunds follow the same rules as any [refund](/documentation/payment-intents/refund): within 30 days, at least 10 GMD, for Wave and Afrimoney payments. The network's transfer cost, if there is one, is paid by the business.
 
 The business can always refund from its own dashboard, including payments you created.
 
 ### Your fee is returned in proportion
 
-When a payment is refunded, the same share of your platform fee goes back to the business. Refund half the payment and half the fee returns. Modem Pay's share of the fee is returned in the same proportion, so you only give back what you received.
+Once the network confirms a refund, the same share of your platform fee goes back to the business. Refund half the payment and half the fee returns. Modem Pay's share of the fee is returned in the same proportion, so you only give back what you received.
 
 Using the 5,000 GMD example from [Taking payments](/documentation/platforms/payments):
 
@@ -51,4 +51,4 @@ While anything is owed, your own transfers and payouts are on hold. New transfer
 
 ## Webhooks
 
-You receive `refund.created` and `chargeback.created` for payments on your links. See [Webhooks](/documentation/platforms/webhooks).
+You receive `refund.created`, once the network has confirmed the refund, and `chargeback.created` for payments on your links. See [Webhooks](/documentation/platforms/webhooks).

@@ -7,7 +7,7 @@ Each account has two balances:
 
 | Balance | What it holds | Can you spend it? |
 | --- | --- | --- |
-| `available_balance` | Money from customer payments that is **waiting to settle**. | Not yet. |
+| `available_balance` | Money from customer payments that is **waiting to settle**. | Not yet, except to cover a refund. |
 | `payout_balance` | Settled money: your Modem Pay wallet. | Yes. Payouts, refunds and withdrawals come from here. |
 
 ```mermaid
@@ -53,8 +53,10 @@ In test mode, **Add funds** adds test money straight away.
 | Goes down | Goes up |
 | --- | --- |
 | A payout, plus its fee | Settlement of your available balance |
-| A refund to a customer | A failed or cancelled payout (refunded in full) |
+| A refund to a customer, plus its transfer cost | A failed or cancelled payout (refunded in full) |
 | | A reversed payout, including its fee |
+
+A [refund](/documentation/payment-intents/refund) is taken from your payout balance first. If that isn't enough, the rest comes from your available balance.
 
 <Tip>
   Before a big [bulk payout](/documentation/payouts/bulk-payout), check `payout_balance` covers the total **plus fees**. If it doesn't, the whole batch is refused.

@@ -52,11 +52,17 @@ When a request fails, Modem Pay returns an HTTP status of 400 or higher and a JS
 | `VELOCITY_LIMIT` | 429 | The account has sent too much value in the current window. |
 | `CONCURRENCY_LIMIT` | 429 | Too many payouts are already being processed. |
 | `ACCOUNT_THROTTLED` | 429 | Payouts are paused for a while after many rejected payouts. |
+| `LIMIT_EXCEEDED` | 422 | The payout is above the most your account can send at once. |
+| `DAILY_LIMIT_UNAVAILABLE` | 503 | Your daily limit couldn't be checked, so nothing was sent. Retry shortly. |
 | `INSUFFICIENT_LIQUIDITY` | 503 | Payout capacity is used up for now. Retry shortly. |
 | `TRANSFER_NOT_PROCESSED` | 503 | The payout couldn't be started. Nothing was debited. Retry with the same `Idempotency-Key`. |
 | `DUPLICATE_EXTERNAL_REFERENCE` | 409 | The `external_reference` was already used for another payout on this account. |
 | `INVALID_EXTERNAL_REFERENCE` | 400 | The `external_reference` is too long or has characters that aren't allowed. |
 | `BATCH_TOO_LARGE` | 400 | A bulk payout has too many items. The limit is 1,000. |
+| `payouts_off` | 403 | Refunds are paused for this account. Email us. |
+| `suggested_amounts_invalid` | 422 | A donation link's `suggested_amounts` aren't valid. The message says why. |
+
+Refunds have their own codes, such as `refund_window_closed`. See [Refund errors](/documentation/payment-intents/refund#errors).
 
 ## Rate limits
 
@@ -76,6 +82,8 @@ Wait `retryAfter` seconds before trying again. Responses also carry the standard
 This `429` has no `code`. A `429` with a `code`, such as `DAILY_LIMIT_EXCEEDED`, is a payout limit, not a request limit. Either way nothing was sent.
 
 Paying many people at once? Send one [bulk payout](/documentation/payouts/bulk-payout) instead of many single requests. It counts as one request.
+
+Checkout has its own limits, to stop scripts from flooding it. If someone opens or tries to pay too many checkouts in a few minutes, they see "Too many payment attempts. Please wait a few minutes and try again." Ordinary customers don't reach it. If you create payments for many customers, do it from your server with your secret key, not from one browser.
 
 Need a higher limit? Email [info@modempay.com](mailto:info@modempay.com) with your expected volume.
 

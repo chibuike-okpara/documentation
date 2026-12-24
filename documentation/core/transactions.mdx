@@ -12,7 +12,8 @@ A transaction is created each time a customer tries to pay. Use transactions to 
 | `id` | The transaction's ID. |
 | `payment_intent_id` | The payment intent it belongs to. |
 | `amount`, `currency` | How much was paid. |
-| `status` | `pending`, `completed`, `failed`, `refunded` or `cancelled`. |
+| `status` | `pending`, `processing`, `completed`, `failed`, `cancelled`, `refunded`, `partially_refunded` or `abandoned` (the customer never finished paying). |
+| `refunded_amount`, `refund_count` | How much has been [refunded](/documentation/payment-intents/refund) so far, and in how many refunds. |
 | `type` | What it was for, like `payment` or `invoice`. |
 | `transaction_reference` | A short reference you can give the customer, like `VOAO1CFEN7`. |
 | `payment_method` | How they paid, like `wave` or `qmoney`. |

@@ -60,6 +60,10 @@ Payouts made with a test key don't move real money, and they behave more simply 
 
 The [CLI](/documentation/cli) can't trigger `transfer.*` events. Send a test payout instead.
 
+## Refunds in test mode
+
+Refunding a test payment works at once: the refund is `succeeded` straight away, your test balance goes down and `charge.refunded` is sent to your test webhook. The [refund rules](/documentation/payment-intents/refund) are the same as in live mode, including which networks can be refunded.
+
 ## Go-live checklist
 
 <AccordionGroup>

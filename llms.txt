@@ -1,19 +1,15 @@
 # Modem Pay
 
-> Modem Pay is a payments API for The Gambia. Accept Wave, Afrimoney, QMoney, APS, Yonna, card and stablecoin payments, send mobile money payouts, split revenue with partners, and send invoices. REST API at https://api.modempay.com/v1, authenticated with `Authorization: Bearer sk_...`. SDKs: modem-pay (npm), modempay (pip), modempay/modempay-php (Composer).
+> Modem Pay is a payments API for The Gambia. Accept Wave, Afrimoney, QMoney, APS, Yonna and card payments, send mobile money payouts, split revenue with partners, and send invoices. REST API at https://api.modempay.com/v1, authenticated with `Authorization: Bearer sk_...`. SDKs: modem-pay (npm), modempay (pip), modempay/modempay-php (Composer).
 
 ## Get started
 
-- [Modem Pay documentation](https://docs.modempay.com/documentation/introduction): Accept mobile money and card payments, pay people, split revenue and settle stablecoins in dalasi, all through one API.
+- [Modem Pay documentation](https://docs.modempay.com/documentation/introduction): Accept mobile money and card payments, pay people, and split revenue in dalasi, all through one API.
 - [Quickstart](https://docs.modempay.com/documentation/quickstart): Accept your first payment with Modem Pay in a few minutes.
-- [SDKs and libraries](https://docs.modempay.com/documentation/installation): Install the Modem Pay library for Node.js, Python or PHP.
-- [API keys](https://docs.modempay.com/documentation/authentication): How to authenticate, and how to limit what each key can do.
 - [Test mode and going live](https://docs.modempay.com/documentation/test-mode): Build without moving real money, then switch on live payments with confidence.
+- [API keys](https://docs.modempay.com/documentation/authentication): How to authenticate, and how to limit what each key can do.
 - [Errors](https://docs.modempay.com/documentation/errors): What errors look like, what each status means, and when to retry.
-
-## Developer tools
-
-- [Modem Pay CLI](https://docs.modempay.com/documentation/cli): Get test webhooks on your laptop, send sample events and create test payments, all from your terminal.
+- [SDKs and libraries](https://docs.modempay.com/documentation/installation): Install the Modem Pay library for Node.js, Python or PHP.
 
 ## Accept payments
 
@@ -23,15 +19,21 @@
 - [Checkout pop-up](https://docs.modempay.com/documentation/payments/modem-inline): Open Modem Pay's checkout in a pop-up on your page, and react to the result in JavaScript.
 - [HTML Checkout](https://docs.modempay.com/documentation/payments/html-checkout): Accept payments with a plain HTML form. No backend, no JavaScript.
 - [Your own checkout](https://docs.modempay.com/documentation/payments/custom): Create payments on your server, send customers to pay, and confirm with a webhook. A complete example.
+- [Collection channels](https://docs.modempay.com/documentation/payments/collection-channels): See which mobile wallets your account can collect payments from right now.
 
-## Payment intents
+## Payment Intents
 
 - [Payment intents](https://docs.modempay.com/documentation/payment-intents/overview): The object behind every payment: create one on your server, send the customer to pay, then confirm the result.
 - [Create a payment intent](https://docs.modempay.com/documentation/payment-intents/create): Four common ways to create a payment, from just an amount to a saved customer's wallet.
-- [Direct charge](https://docs.modempay.com/documentation/payment-intents/direct-charge): Charge a mobile wallet directly, without the customer picking a wallet or typing their number.
 - [Check, list and cancel](https://docs.modempay.com/documentation/payment-intents/management): Confirm a payment on your server, see recent payments, and cancel ones you no longer need.
+- [Direct charge](https://docs.modempay.com/documentation/payment-intents/direct-charge): Charge a mobile wallet directly, without the customer picking a wallet or typing their number.
 - [Callback URL](https://docs.modempay.com/documentation/payment-intents/callback_url): Send one payment's events to its own URL, instead of your account webhook.
-- [Refunds](https://docs.modempay.com/documentation/payment-intents/refund): Give a customer their money back, in full or in part.
+- [Refunds](https://docs.modempay.com/documentation/payment-intents/refund): Give a customer their money back, in full or in part, up to 30 days after they paid.
+
+## Your money
+
+- [Balances](https://docs.modempay.com/documentation/core/balances): Where your money is, and when you can spend it.
+- [Transactions](https://docs.modempay.com/documentation/core/transactions): Every payment attempt and its result: who paid, how, how much, and when.
 
 ## Customers and discounts
 
@@ -42,8 +44,10 @@
 ## Send money
 
 - [Payouts](https://docs.modempay.com/documentation/payouts/overview): Send money from your Modem Pay balance to mobile wallets, one person or a thousand at a time.
-- [Send a mobile money payout](https://docs.modempay.com/documentation/payouts/mobile-money): Send money from your balance to a Wave or Afrimoney wallet.
+- [Send a mobile money payout](https://docs.modempay.com/documentation/payouts/mobile-money): Send money from your balance to a mobile money wallet.
+- [Send a bank payout](https://docs.modempay.com/documentation/payouts/bank): Send money from your balance to a bank account.
 - [Bulk payouts](https://docs.modempay.com/documentation/payouts/bulk-payout)
+- [Payout channels](https://docs.modempay.com/documentation/payouts/payout-channels): See where your account can send money right now: which wallets and banks, in which country.
 - [Payout fees](https://docs.modempay.com/documentation/payouts/fees): See exactly what a payout will cost before you send it.
 - [Daily limits and queued payouts](https://docs.modempay.com/documentation/payouts/daily-limits): Check how much you can still send today, and what happens to payouts once the daily limit is reached.
 - [Reverse a payout](https://docs.modempay.com/documentation/payouts/reversals): Pull back a Wave payout sent by mistake, within 3 days.
@@ -55,24 +59,33 @@
 - [Sub-account groups](https://docs.modempay.com/documentation/split-payments/sub-account-groups)
 - [Split a payment](https://docs.modempay.com/documentation/split-payments/initialize-payment)
 
-## Stablecoins
+## Platforms
 
-- [Stablecoins overview](https://docs.modempay.com/documentation/stablecoins/overview): Accept USDT and USDC, or convert them into dalasi, without handling wallets or blockchains yourself.
-- [Accept stablecoin payments](https://docs.modempay.com/documentation/stablecoins/accept-payments): Charge customers in USD and let them pay with USDT or USDC on a hosted page.
-- [Convert stablecoins to dalasi](https://docs.modempay.com/documentation/stablecoins/convert-to-dalasi): Send USDT or USDC and receive Gambian dalasi in your balance or a mobile money wallet. Also known as an off-ramp.
-- [Price estimates](https://docs.modempay.com/documentation/stablecoins/price-estimates): See what a conversion will cost or pay out before creating it.
-- [Resell conversions](https://docs.modempay.com/documentation/stablecoins/resellers): Offer stablecoin-to-dalasi conversions on your own platform and earn a markup.
+- [Platforms](https://docs.modempay.com/documentation/platforms/overview): Take payments for the businesses on your product, and earn your own fee on each one.
+- [Quickstart](https://docs.modempay.com/documentation/platforms/quickstart): Link a business and take your first payment with a platform fee, in test mode.
+- [Onboarding businesses](https://docs.modempay.com/documentation/platforms/onboarding): Send a business an onboarding link, and know when it has linked its account.
+- [Taking payments](https://docs.modempay.com/documentation/platforms/payments): Create payments and payment links on a linked business's account, and take your platform fee.
+- [Add-on charges](https://docs.modempay.com/documentation/platforms/add-on-charges): Charge the customer for delivery, packaging or a service fee on top of the business's price, and receive that part in your own balance.
+- [Refunds and chargebacks](https://docs.modempay.com/documentation/platforms/refunds): What happens to your platform fee when a payment is refunded or disputed.
+- [Platform webhooks](https://docs.modempay.com/documentation/platforms/webhooks): Get events for every linked business at one endpoint, and verify they came from Modem Pay.
+- [Platform errors](https://docs.modempay.com/documentation/platforms/errors): Error codes you can get when acting on linked accounts or managing your platform.
+
+## Connected apps
+
+- [Connected apps](https://docs.modempay.com/documentation/connected-apps/overview): Let merchants connect your software to their Modem Pay account, without sharing API keys.
+- [Quickstart](https://docs.modempay.com/documentation/connected-apps/quickstart): Connect a test merchant account to your app and read its balance.
+- [Sending money](https://docs.modempay.com/documentation/connected-apps/sending-money): Pay a merchant's staff or suppliers from their account: only to people they approve, within limits they set.
+- [Reference](https://docs.modempay.com/documentation/connected-apps/reference): Endpoints, scopes, token lifetimes and error codes for connected apps.
 
 ## In person
 
 - [Virtual terminals](https://docs.modempay.com/documentation/virtual-terminal): A QR code for every counter, with instant WhatsApp alerts when someone pays.
 
-## Your money
+## Developer tools
 
-- [Balances](https://docs.modempay.com/documentation/core/balances): Where your money is, and when you can spend it.
-- [Transactions](https://docs.modempay.com/documentation/core/transactions): Every payment attempt and its result: who paid, how, how much, and when.
+- [Modem Pay CLI](https://docs.modempay.com/documentation/cli): Get test webhooks on your laptop, send sample events and create test payments, all from your terminal.
 
-## Webhooks and testing
+## Webhooks
 
 - [Webhooks](https://docs.modempay.com/documentation/core/webhooks): Get told the moment a payment, payout, customer or invoice changes.
 
@@ -93,5 +106,5 @@
 
 ## Plugins and frameworks: WordPress
 
-- [WooCommerce](https://docs.modempay.com/plugins/woocommerce)
+- [WooCommerce](https://docs.modempay.com/plugins/woocommerce): Accept Wave, Afrimoney, QMoney, APS, Yonna and cards in your WooCommerce store.
 - [WordPress payment form](https://docs.modempay.com/plugins/payment-form)

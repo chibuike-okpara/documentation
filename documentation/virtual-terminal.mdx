@@ -48,8 +48,8 @@ console.log(terminal);
 
 | Field              | Type     | Required | Description                                |
 | ------------------ | -------- | -------- | ------------------------------------------ |
-| `name`             | string   | Yes      | Display name for the terminal              |
-| `whatsapp_numbers` | string[] | Yes      | Numbers that receive payment notifications |
+| `name`             | string   | Yes      | Display name for the terminal, up to 25 characters. Saved in capital letters. |
+| `whatsapp_numbers` | string[] | Yes      | Numbers that receive payment notifications, up to 5, with the country code. In test mode you can send an empty list. |
 
 <div
   style={{
@@ -132,9 +132,9 @@ const updated = await modempay.virtualTerminals.update("f2b9...0243", {
 
 ### Updatable Fields
 
-- `name`
-- `whatsapp_numbers`
-- `active`
+- `name`: up to 40 characters
+- `whatsapp_numbers`: up to 5. The new list replaces the old one.
+- `active`: `true` or `false`. It comes back as `is_active`.
 
 ## List Terminals
 
@@ -213,7 +213,7 @@ Here's what a typical webhook payload looks like when a payment is collected at 
 ```json
 {
   "event": "charge.succeeded",
-  "data": {
+  "payload": {
     "id": "88e26728-9e9c-4f18-802f-9d0d7659f795",
     "type": "payment",
     "notes": null,

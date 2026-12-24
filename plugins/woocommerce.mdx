@@ -28,7 +28,7 @@ Your store currency must be Gambian dalasi (GMD).
 | Setting | What it does |
 | --- | --- |
 | **Title** and **Description** | What customers see at checkout. |
-| **Payment methods** | Mobile money and cards, mobile money only, or cards only. |
+| **Payment methods** | Mobile money and cards, mobile money only, or cards only. Cards need to be [switched on for your business](/documentation/payments/overview#payment-methods) first. |
 | **Test mode** | Uses your test key. No real money moves. |
 | **Test secret key** / **Live secret key** | Your `sk_test_` and `sk_live_` keys. Public keys aren't needed. |
 | **Debug log** | Logs requests to **WooCommerce → Status → Logs** (source `modempay`). Keys are never logged. |
@@ -52,7 +52,9 @@ If the amount paid still doesn't match the order total, the order goes **on hold
 
 ## Refunds
 
-Open the order, click **Refund** and choose **Refund via Modem Pay**. You can refund in full or in part within **48 hours** of payment. After that, send the customer a [payout](/documentation/payouts/mobile-money) instead.
+Open the order, click **Refund** and choose **Refund via Modem Pay**. You can refund in full or in part within **30 days** of payment.
+
+Wave and Afrimoney payments can be refunded this way. For other methods, or after 30 days, send the customer a [payout](/documentation/payouts/mobile-money) instead. [Refunds](/documentation/payment-intents/refund) explains the rules and what a refund costs.
 
 ## Troubleshooting
 
@@ -61,7 +63,7 @@ Open the order, click **Refund** and choose **Refund via Modem Pay**. You can re
 | Modem Pay doesn't show at checkout | Check it's enabled, the secret key for the current mode is filled in, and your store currency is GMD. The settings page shows a warning if something's missing. |
 | "We couldn't start your payment" | Turn on **Debug log** and check **WooCommerce → Status → Logs**. The order notes also show Modem Pay's reason, such as an amount under GMD 10. |
 | Paid orders stay pending | Your site isn't receiving callbacks, and the customer didn't return to the store. Check your site is on HTTPS and that a firewall or security plugin isn't blocking `/wc-api/modempay_webhook/`. |
-| Refund fails | The payment is older than 48 hours, or your key lacks `refunds:write`. |
+| Refund fails | The payment is more than 30 days old, was paid with a method that can't be refunded, is under GMD 10, your balance is too low, or your key lacks `refunds:write`. The message shows Modem Pay's reason. Plugin 2.0.1 may still add a line about 48 hours; the limit is 30 days. |
 
 ## Upgrading from 1.x
 

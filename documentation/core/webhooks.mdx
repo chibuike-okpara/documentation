@@ -9,7 +9,7 @@ A webhook is a `POST` request Modem Pay sends to your server when something happ
 
 <Steps>
   <Step title="Create a POST endpoint">
-    It must be public and use HTTPS, for example `https://yoursite.com/webhooks/modempay`. Local addresses like `localhost` are refused. To test locally, use the [CLI](/documentation/cli).
+    It must be public and use HTTPS, for example `https://yoursite.com/webhooks/modempay`. Local and private addresses, like `localhost`, are refused, and so are Modem Pay's own addresses. To test locally, use the [CLI](/documentation/cli).
   </Step>
   <Step title="Add it in the dashboard">
     Go to **Developers → Webhooks** and enter the URL. You can have one webhook per account in test mode and one in live mode.
@@ -21,6 +21,10 @@ A webhook is a `POST` request Modem Pay sends to your server when something happ
     Return `200` as soon as you've checked the signature, then do the slow work (emails, database updates) afterwards.
   </Step>
 </Steps>
+
+<Note>
+  Changing the webhook URL many times in a few minutes gets a `429`. Wait a while and try again.
+</Note>
 
 <Warning>
   **Saving the webhook URL creates a new signing secret.** This happens when you change the URL, and when you turn a disabled webhook back on. After any change, copy the new secret to your server, or every signature check will fail.
@@ -69,7 +73,7 @@ Every webhook has two fields: `event`, the name of what happened, and `payload`,
     | `charge.succeeded` | **The money is in.** Fulfil the order on this one. |
     | `charge.failed` | The payment didn't go through. |
     | `charge.cancelled` | The customer or the provider cancelled the payment. |
-    | `charge.refunded` | You refunded the payment, fully or partly. |
+    | `charge.refunded` | The network confirmed your refund, full or partial, or the payment was taken back after a dispute. |
   </Accordion>
   <Accordion title="Payment intents (payment_intent.*)" icon="file-invoice-dollar">
     | Event | Sent when |
@@ -287,6 +291,9 @@ function isFromModemPay(rawBody, signature, secret) {
 ## Retries
 
 If your endpoint doesn't reply with a `2xx` status, or times out, Modem Pay tries again **up to 3 more times, 10 minutes apart**.
+
+- **Redirects aren't followed.** A `301` or `302` counts as a failure, so enter the final URL, including `www` or a trailing slash if your site needs it.
+- **Only the status matters.** What you write in the reply isn't used. We keep the first 64 KB so you can see it in the dashboard.
 
 You can see every delivery, with your server's response, in **Developers → Webhooks → Events**. From there you can **resend** any event by hand.
 

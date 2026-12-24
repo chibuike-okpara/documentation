@@ -27,7 +27,7 @@ Only `amount` is required.
 | `title`, `description` | Shown to the customer at checkout. |
 | `customer` | A [customer](/documentation/core/customers) ID. Their saved payment methods are offered. |
 | `customer_name`, `customer_email`, `customer_phone` | Fill in checkout for a customer you haven't saved. |
-| `payment_methods` | Limit the choice, like `["wallet"]` or `["card"]`. |
+| `payment_methods` | Limit the choice, like `["wallet"]` or `["card"]`. Cards must be [switched on for your business](/documentation/payments/overview#payment-methods). |
 | `payment_method` | Charge one specific saved payment method. |
 | `network`, `account_number` | [Direct charge](/documentation/payment-intents/direct-charge) a mobile wallet. |
 | `coupon` | A [coupon](/documentation/core/coupons) ID or name. Its discount is taken off. |

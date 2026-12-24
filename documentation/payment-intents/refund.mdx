@@ -1,20 +1,41 @@
 ---
 title: "Refunds"
-description: "Give a customer their money back, in full or in part."
+description: "Give a customer their money back, in full or in part, up to 30 days after they paid."
 ---
 
-You can refund a completed payment within **48 hours**. The money comes from your [payout balance](/documentation/core/balances) and goes back to the customer.
+You can refund a completed payment within **30 days**. The money comes from your [balance](/documentation/core/balances) and goes back to the wallet the customer paid from.
 
 ## Rules
 
 - The transaction must be `completed`, or `partially_refunded` if you've already refunded part of it.
-- The original payment must be no more than **48 hours** old.
+- The payment must be no more than **30 days** old.
+- Each refund must be at least **10 GMD**, with at most 2 decimal places.
 - You can refund part of a payment, and refund again later, until the total refunded reaches the original amount.
-- A processing charge may apply.
+- One refund at a time: wait for one to finish before you start the next on the same payment.
+- On a payment with a platform's [add-on charges](/documentation/platforms/add-on-charges), you can refund up to the item amount only.
+
+## Which payments can be refunded
+
+A payment can be refunded when its network can also **receive** money, because that's how the money gets back to the customer. Today that means **Wave** and **Afrimoney**.
+
+Payments by QMoney, APS, Yonna, NAFA and card can't be refunded this way yet. You get a `400` with the code `method_not_refundable` and nothing is taken. Send the customer a [payout](/documentation/payouts/mobile-money) to a Wave or Afrimoney wallet instead.
+
+## What a refund costs
+
+The customer always gets the full amount you refund. On top of that, you pay what the network charges to send the money back:
+
+| Refund | Transfer cost |
+| --- | --- |
+| The whole of a Wave payment, in one go, when your business pays the Modem Pay fee | None |
+| Any other refund, such as a partial one, a second one, or any Afrimoney refund | What the network charges |
+
+The cost comes back as `transfer_cost`. The Modem Pay fee on the original payment isn't returned.
+
+The total is taken from your `payout_balance` first, then from your `available_balance`. If the two together don't cover it, the refund is refused with `insufficient_balance`.
 
 ## Refund a payment
 
-Identify the payment by its transaction `id`, `reference` or `transaction_reference`. Leave out `amount` for a full refund.
+Identify the payment by its transaction `id`, `reference` or `transaction_reference`. Leave out `amount` to refund everything that's left.
 
 <CodeGroup>
 ```javascript nodejs
@@ -35,12 +56,71 @@ curl -X POST https://api.modempay.com/v1/transactions/refund \
 
 A restricted key needs the `refunds:write` permission. Because refunds move money, give it only to systems that really need it.
 
+You can also refund from the payment's page in the dashboard, which shows the cost before you confirm.
+
+## What you get back
+
+The updated transaction, plus a `refund` object:
+
+```json
+{
+  "id": "23419194-7324-4c2b-a74b-d8fba736e692",
+  "status": "partially_refunded",
+  "amount": 2500,
+  "refunded_amount": 450,
+  "refund_count": 1,
+  "transaction_reference": "VOAO1CFEN7",
+  "refund": {
+    "id": "b0c5e1f4-3a7d-4a52-9d0e-6f1b2c3d4e5f",
+    "reference": "cos-238mandcg8wfc-R1",
+    "status": "succeeded",
+    "amount": "450.00",
+    "transfer_cost": "4.50",
+    "total_debited": "454.50",
+    "sent_as": "transfer",
+    "failure_reason": null,
+    "created_at": "2026-12-24T09:12:40.000Z"
+  }
+}
+```
+
+The example leaves out the other transaction fields, and its amounts are only an illustration.
+
+| `refund.status` | Meaning |
+| --- | --- |
+| `succeeded` | The network confirmed it. |
+| `unconfirmed` | It was sent, but the network hasn't confirmed it yet. We keep checking. Don't refund again. |
+| `processing` | It's being sent. |
+| `failed` | It wasn't sent. The amount and the cost are back in your balance. |
+
+`sent_as` is `provider_refund` when the network has its own refund for the payment, or `transfer` when the money is sent back as a transfer.
+
 ## After a refund
 
-- The transaction's status becomes `refunded`, or `partially_refunded` for a partial refund.
-- You get a `charge.refunded` [webhook](/documentation/core/webhooks).
-- The customer usually sees the money quickly, but their provider decides the exact timing. Let them know a refund is on its way.
+- The transaction's status becomes `refunded`, or `partially_refunded` for a partial refund. `refunded_amount` is the total refunded so far.
+- When the network confirms the refund, you get a `charge.refunded` [webhook](/documentation/core/webhooks). It always goes to your account webhook, even if the payment had a `callback_url`.
+- If the network refuses an `unconfirmed` refund later, the money goes back to your balance and the transaction returns to its earlier status. No webhook is sent for that, so look the transaction up if a refund stays `unconfirmed`.
+
+In test mode, a refund succeeds straight away and no real money moves.
+
+## Errors
+
+| Status | `code` | Meaning |
+| --- | --- | --- |
+| 400 | `not_refundable` | The payment isn't completed, or can't be refunded. |
+| 400 | `refund_window_closed` | The payment is more than 30 days old. |
+| 400 | `method_not_refundable` | Money can't be sent back over this network yet. |
+| 400 | `nothing_to_refund` | Less than 10 GMD is left to refund. |
+| 400 | `amount_too_small` | The refund is below 10 GMD. |
+| 400 | `amount_too_large` | The refund is more than what's left. |
+| 400 | `no_payer_account` | There's no wallet number on the payment to send the money to. |
+| 400 | `insufficient_balance` | Your balance doesn't cover the refund and its cost. |
+| 403 | `payouts_off` | Refunds are paused for your account. Email [info@modempay.com](mailto:info@modempay.com). |
+| 409 | `refund_in_progress` | Another refund for this payment hasn't finished. |
+| 422 | `refund_not_sent` | The network refused it. Nothing was taken from your balance. |
+
+If a refund request times out, don't send it again straight away. Look the transaction up first and check `refunded_amount`.
 
 <Tip>
-  Need to give money back after 48 hours, or to a different number? Send a [payout](/documentation/payouts/mobile-money) instead.
+  Need to give money back after 30 days, or to a different number? Send a [payout](/documentation/payouts/mobile-money) instead.
 </Tip>

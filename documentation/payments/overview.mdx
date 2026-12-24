@@ -33,6 +33,10 @@ Customers choose how to pay at checkout. Which methods appear depends on your ac
 | Yonna     | Mobile wallet |
 | Card      | Bank card     |
 
+<Note>
+  **Cards are switched on per business.** Mobile wallets work from the start, but cards don't appear at checkout until Modem Pay turns them on for you. To ask, email [info@modempay.com](mailto:info@modempay.com). They aren't available to every type of business.
+</Note>
+
 To list the wallets switched on for your account, call `GET /v1/payments/gateways`. See [Collection channels](/documentation/payments/collection-channels).
 
 To limit the choice for one payment, set `payment_methods` when you create it, for example `["wallet"]` to hide cards. To charge a wallet you already know without the customer choosing one, use [direct charge](/documentation/payment-intents/direct-charge).

@@ -34,7 +34,9 @@ curl -X POST https://api.modempay.com/v1/payments \
 ```
 </CodeGroup>
 
-The body is the same as a webhook: `{ "event": "...", "payload": { ... } }`. Retries work the same way too: up to 3 more tries, 10 minutes apart.
+The body is the same as a webhook: `{ "event": "...", "payload": { ... } }`. Retries work the same way too: up to 3 more tries, 10 minutes apart, and redirects aren't followed.
+
+The one exception is a [refund](/documentation/payment-intents/refund) you make: its `charge.refunded` goes to your account webhook.
 
 ## Verify a callback
 
