@@ -65,7 +65,7 @@ These come from payments created with [`add_ons`](/documentation/platforms/add-o
 |---|---|---|
 | 400 | `scopes_invalid` | `requested_scopes` is empty or has an unknown scope |
 | 400 | `scopes_not_allowed` | You asked for a scope your platform isn't approved for |
-| 400 | `fee_terms_invalid` | `fee_terms` is malformed |
+| 400 | `fee_terms_invalid` | `fee_terms` is malformed, or the fee is 0. Every link needs a fee above 0. |
 | 400 | `fee_terms_exceed_caps` | The terms are above your approved limits, or need a cap |
 | 400 | `category_not_allowed` | `prefill.category` isn't one you're approved for |
 | 400 | `redirect_url_not_allowed` | `return_url` or `refresh_url` isn't `https` on an approved domain |
