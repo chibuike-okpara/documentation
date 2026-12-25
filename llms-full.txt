@@ -4407,7 +4407,8 @@ When a payment with a sub-account completes, Modem Pay moves that percentage int
     balance.
   </Step>
   <Step title="Sub-account is settled">
-    Once its balance reaches **10 GMD**, it can be paid out to its account.
+    Its balance is paid out to its account automatically. See [when sub-accounts
+    are paid](#when-sub-accounts-are-paid).
   </Step>
 </Steps>
 
@@ -4579,6 +4580,18 @@ curl -X PUT https://api.modempay.com/v1/sub-accounts/5bfcc08....810b \
 - Set `active` to `false` to pause a sub-account. New payment intents that use it are rejected.
 - Changing a sub-account's `percentage` does **not** change its share inside a [group](/documentation/split-payments/sub-account-groups). Groups store their own percentages.
 
+## When sub-accounts are paid
+
+Balances are checked every 30 minutes and paid out automatically. Small amounts are grouped, so people get a few larger payments instead of many tiny ones.
+
+| Balance | During the day | Every evening at 8 pm |
+|---|---|---|
+| Under 100 GMD | Waits | Paid in full |
+| 100 to 499 GMD | Paid in whole hundreds | The rest is paid |
+| 500 GMD or more | Paid in full | Paid in full |
+
+For example, a balance of 340 GMD is paid as 300 GMD during the day and 40 GMD in the evening. Times are in The Gambia (GMT). A balance under **10 GMD** stays until it reaches 10 GMD.
+
 ## Delete a sub-account
 
 `DELETE /v1/sub-accounts/:id`
@@ -4599,7 +4612,7 @@ A sub-account can only be deleted when its balance is **0**. Otherwise you get a
 | Percentage                   | Greater than 0, at most 100                                                  |
 | Smallest share per payment   | 1 GMD                                                                        |
 | Rounding                     | Nearest whole GMD                                                            |
-| Balance needed before payout | 10 GMD                                                                       |
+| Balance needed before payout | 10 GMD in the evening, 100 GMD during the day                                |
 | Sub-accounts per payment     | 1 (use a [group](/documentation/split-payments/sub-account-groups) for more) |
 | Test vs live                 | Test-mode sub-accounts only work with test keys, and live with live          |
 
