@@ -1,7 +1,7 @@
 ---
 title: "Send a bank payout"
 sidebarTitle: "Bank"
-description: "Send money from your balance to a bank account."
+description: "Send money from your balance to an account at any bank in The Gambia."
 ---
 
 ## What to send
@@ -35,20 +35,27 @@ curl "https://api.modempay.com/v1/transfers/payout-channels?type=bank" \
 
 Here is a recent snapshot of the bank channels. This is a **sample only**, always use the codes the API returns.
 
-| code   | name           | country |
-| ------ | -------------- | ------- |
-| `2007` | Ecobank Gambia | `gm`    |
-| `2006` | Trust Bank Ltd | `gm`    |
-| `2005` | GT Bank        | `gm`    |
-| `2004` | Zenith Bank    | `gm`    |
+| code   | name             | country |
+| ------ | ---------------- | ------- |
+| `2004` | Zenith Bank      | `gm`    |
+| `2005` | GT Bank          | `gm`    |
+| `2006` | Trust Bank Ltd   | `gm`    |
+| `2007` | Ecobank Gambia   | `gm`    |
+| `2008` | Bloombank        | `gm`    |
+| `2009` | AGIB             | `gm`    |
+| `2010` | Access Bank      | `gm`    |
+| `2011` | MegaBank Gambia  | `gm`    |
+| `2013` | Vista Bank       | `gm`    |
+| `2014` | FirstBank Gambia | `gm`    |
+| `2015` | BSIC Bank        | `gm`    |
 
 Codes never change, so it's safe to store one after a user picks it. If a channel is later switched off, sending a payout to its code returns a `400` saying the channel is currently unavailable, and no money moves.
 
-<Warning>
-  Bank channels may appear in the payout channels list before bank payouts are
-  fully open. Check that the channel's `code` is in the list before letting
-  users send to it.
-</Warning>
+<Note>
+  You can pay accounts at any bank in The Gambia. If a bank has a problem, its
+  channel may be switched off for a while and leave the list, so check the list
+  before letting users send to it.
+</Note>
 
 ## Look up the account first (recommended)
 

@@ -85,7 +85,7 @@ Modem Pay is one API for getting paid and paying people in The Gambia. Your cust
     icon="paper-plane"
     href="/documentation/payouts/overview"
   >
-    Send money to Wave and Afrimoney wallets in seconds.
+    Send money to Wave, Afrimoney and any bank in The Gambia.
   </Card>
   <Card
     title="Bulk payouts"
@@ -3049,13 +3049,16 @@ If the coupon offers 15% off and the original amount is 150 GMD, the discounted 
 # Payouts
 Source: https://docs.modempay.com/documentation/payouts/overview
 
-Send money from your Modem Pay balance to mobile wallets, one person or a thousand at a time.
+Send money from your Modem Pay balance to mobile wallets and bank accounts, one person or a thousand at a time.
 
-Payouts (called **transfers** in the API) send money from your [payout balance](/documentation/core/balances) to a mobile money wallet. Use them for withdrawals, paying suppliers, salaries, winnings and refunds.
+Payouts (called **transfers** in the API) send money from your [payout balance](/documentation/core/balances) to a mobile money wallet or a bank account. Use them for withdrawals, paying suppliers, salaries, winnings and refunds.
 
 <CardGroup cols={2}>
   <Card title="Send one payout" icon="paper-plane" href="/documentation/payouts/mobile-money">
     Pay one Wave or Afrimoney wallet.
+  </Card>
+  <Card title="Pay a bank account" icon="building-columns" href="/documentation/payouts/bank">
+    Pay an account at any bank in The Gambia.
   </Card>
   <Card title="Send many at once" icon="users" href="/documentation/payouts/bulk-payout">
     Up to 1,000 payouts in one request.
@@ -3072,13 +3075,13 @@ Payouts (called **transfers** in the API) send money from your [payout balance](
 
 <Steps>
   <Step title="You send the request">
-    With the amount, network, wallet number, the person's name and a unique `Idempotency-Key`.
+    With the amount, network, wallet or account number, the person's name and a unique `Idempotency-Key`.
   </Step>
   <Step title="We check it">
     Your balance must cover the amount plus the fee. We also run fraud and limit checks.
   </Step>
   <Step title="We send the money">
-    The amount and fee leave your payout balance and the money goes to the wallet, usually within seconds.
+    The amount and fee leave your payout balance and the money goes to the wallet or bank account. Wallets usually get it within seconds.
   </Step>
   <Step title="You get the result">
     A `transfer.succeeded` or `transfer.failed` webhook. If a payout fails, the money goes back to your balance.
@@ -3087,10 +3090,11 @@ Payouts (called **transfers** in the API) send money from your [payout balance](
 
 ## Where you can send money
 
-| Network | `network` value (channel code) | Wallet number |
+| Network | `network` value (channel code) | Number to send to |
 | --- | --- | --- |
 | Wave | `1001` | 7 or 9 digits, starting with 2 to 9, without `220` |
 | Afrimoney | `1002` | 7 or 9 digits, starting with 2 to 9, without `220` |
+| Banks in The Gambia | The bank's code, like `2007` for Ecobank Gambia | Account number, 7 to 20 digits |
 
 To get the current list for your account, call `GET /v1/transfers/payout-channels`. The older names `wave` and `afrimoney` are still accepted, but use the codes in new integrations.
 
@@ -3122,7 +3126,7 @@ To get the current list for your account, call `GET /v1/transfers/payout-channel
 | `queued` | Your daily limit was reached, so it waits for the next day. The money is already set aside. See [Daily limits](/documentation/payouts/daily-limits). |
 | `pending` | We're sending it. |
 | `pending_review` | Our fraud checks are holding it. Review it in the dashboard. |
-| `completed` | The money reached the wallet. |
+| `completed` | The money reached the wallet or bank account. |
 | `failed` | It didn't go through. The money is back in your balance. |
 | `cancelled` | It was stopped before sending. The money is back in your balance. |
 | `reversed` | The money came back after it was sent. It's back in your balance. |
@@ -3131,7 +3135,7 @@ To get the current list for your account, call `GET /v1/transfers/payout-channel
 
 | Event | Sent when |
 | --- | --- |
-| `transfer.succeeded` | The money reached the wallet. |
+| `transfer.succeeded` | The money reached the wallet or bank account. |
 | `transfer.failed` | The payout failed. Your balance has been refunded. |
 | `transfer.reversed` | The money came back, either because you reversed it, or because nobody claimed a Wave payout. Your balance has been refunded. |
 | `transfer.flagged` | Our fraud checks are holding the payout for review. |
@@ -3429,7 +3433,7 @@ Review held payouts quickly so your normal payouts aren't held up.
 # Send a bank payout
 Source: https://docs.modempay.com/documentation/payouts/bank
 
-Send money from your balance to a bank account.
+Send money from your balance to an account at any bank in The Gambia.
 
 ## What to send
 
@@ -3462,20 +3466,27 @@ curl "https://api.modempay.com/v1/transfers/payout-channels?type=bank" \
 
 Here is a recent snapshot of the bank channels. This is a **sample only**, always use the codes the API returns.
 
-| code   | name           | country |
-| ------ | -------------- | ------- |
-| `2007` | Ecobank Gambia | `gm`    |
-| `2006` | Trust Bank Ltd | `gm`    |
-| `2005` | GT Bank        | `gm`    |
-| `2004` | Zenith Bank    | `gm`    |
+| code   | name             | country |
+| ------ | ---------------- | ------- |
+| `2004` | Zenith Bank      | `gm`    |
+| `2005` | GT Bank          | `gm`    |
+| `2006` | Trust Bank Ltd   | `gm`    |
+| `2007` | Ecobank Gambia   | `gm`    |
+| `2008` | Bloombank        | `gm`    |
+| `2009` | AGIB             | `gm`    |
+| `2010` | Access Bank      | `gm`    |
+| `2011` | MegaBank Gambia  | `gm`    |
+| `2013` | Vista Bank       | `gm`    |
+| `2014` | FirstBank Gambia | `gm`    |
+| `2015` | BSIC Bank        | `gm`    |
 
 Codes never change, so it's safe to store one after a user picks it. If a channel is later switched off, sending a payout to its code returns a `400` saying the channel is currently unavailable, and no money moves.
 
-<Warning>
-  Bank channels may appear in the payout channels list before bank payouts are
-  fully open. Check that the channel's `code` is in the list before letting
-  users send to it.
-</Warning>
+<Note>
+  You can pay accounts at any bank in The Gambia. If a bank has a problem, its
+  channel may be switched off for a while and leave the list, so check the list
+  before letting users send to it.
+</Note>
 
 ## Look up the account first (recommended)
 
@@ -3718,18 +3729,25 @@ Here is a recent snapshot of the payout channels. This is a **sample only**, alw
 | ------ | ----------------- | -------------- | ------- |
 | `1001` | Wave Mobile Money | `mobile_money` | `gm`    |
 | `1002` | Afrimoney         | `mobile_money` | `gm`    |
-| `2007` | Ecobank Gambia    | `bank`         | `gm`    |
-| `2006` | Trust Bank Ltd    | `bank`         | `gm`    |
-| `2005` | GT Bank           | `bank`         | `gm`    |
 | `2004` | Zenith Bank       | `bank`         | `gm`    |
+| `2005` | GT Bank           | `bank`         | `gm`    |
+| `2006` | Trust Bank Ltd    | `bank`         | `gm`    |
+| `2007` | Ecobank Gambia    | `bank`         | `gm`    |
+| `2008` | Bloombank         | `bank`         | `gm`    |
+| `2009` | AGIB              | `bank`         | `gm`    |
+| `2010` | Access Bank       | `bank`         | `gm`    |
+| `2011` | MegaBank Gambia   | `bank`         | `gm`    |
+| `2013` | Vista Bank        | `bank`         | `gm`    |
+| `2014` | FirstBank Gambia  | `bank`         | `gm`    |
+| `2015` | BSIC Bank         | `bank`         | `gm`    |
 
 The `type` tells you whether a channel is a mobile money wallet or a bank. Only channels that are switched on right now are returned, so load the list before you build a batch.
 
-<Warning>
-  Bank channels may appear in the payout channels list before bank payouts are
-  fully open. Check that the channel's `code` is in the list before letting
-  users send to it.
-</Warning>
+<Note>
+  You can pay accounts at any bank in The Gambia. If a bank has a problem, its
+  channel may be switched off for a while and leave the list, so check the list
+  before letting users send to it.
+</Note>
 
 ## Send a bulk payout
 
@@ -4282,7 +4300,7 @@ Only queued payouts can be cancelled. If the payout is already being sent, you g
 | --- | --- |
 | `transfer.queued` | The payout was accepted and is waiting for the next day's limit. |
 | `transfer.cancelled` | A queued payout was cancelled. The money is back in your balance. |
-| `transfer.succeeded` | The payout was sent from the queue and reached the wallet. |
+| `transfer.succeeded` | The payout was sent from the queue and reached the wallet or bank account. |
 | `transfer.failed` | The payout failed when it was sent. The money is back in your balance. |
 
 If you only act on `transfer.succeeded` and `transfer.failed`, queued payouts work with no changes on your side. Treat a `202` as "accepted", not "sent".

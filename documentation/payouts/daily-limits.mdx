@@ -140,7 +140,7 @@ Only queued payouts can be cancelled. If the payout is already being sent, you g
 | --- | --- |
 | `transfer.queued` | The payout was accepted and is waiting for the next day's limit. |
 | `transfer.cancelled` | A queued payout was cancelled. The money is back in your balance. |
-| `transfer.succeeded` | The payout was sent from the queue and reached the wallet. |
+| `transfer.succeeded` | The payout was sent from the queue and reached the wallet or bank account. |
 | `transfer.failed` | The payout failed when it was sent. The money is back in your balance. |
 
 If you only act on `transfer.succeeded` and `transfer.failed`, queued payouts work with no changes on your side. Treat a `202` as "accepted", not "sent".

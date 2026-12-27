@@ -1,14 +1,17 @@
 ---
 title: "Payouts"
 sidebarTitle: "Overview"
-description: "Send money from your Modem Pay balance to mobile wallets, one person or a thousand at a time."
+description: "Send money from your Modem Pay balance to mobile wallets and bank accounts, one person or a thousand at a time."
 ---
 
-Payouts (called **transfers** in the API) send money from your [payout balance](/documentation/core/balances) to a mobile money wallet. Use them for withdrawals, paying suppliers, salaries, winnings and refunds.
+Payouts (called **transfers** in the API) send money from your [payout balance](/documentation/core/balances) to a mobile money wallet or a bank account. Use them for withdrawals, paying suppliers, salaries, winnings and refunds.
 
 <CardGroup cols={2}>
   <Card title="Send one payout" icon="paper-plane" href="/documentation/payouts/mobile-money">
     Pay one Wave or Afrimoney wallet.
+  </Card>
+  <Card title="Pay a bank account" icon="building-columns" href="/documentation/payouts/bank">
+    Pay an account at any bank in The Gambia.
   </Card>
   <Card title="Send many at once" icon="users" href="/documentation/payouts/bulk-payout">
     Up to 1,000 payouts in one request.
@@ -25,13 +28,13 @@ Payouts (called **transfers** in the API) send money from your [payout balance](
 
 <Steps>
   <Step title="You send the request">
-    With the amount, network, wallet number, the person's name and a unique `Idempotency-Key`.
+    With the amount, network, wallet or account number, the person's name and a unique `Idempotency-Key`.
   </Step>
   <Step title="We check it">
     Your balance must cover the amount plus the fee. We also run fraud and limit checks.
   </Step>
   <Step title="We send the money">
-    The amount and fee leave your payout balance and the money goes to the wallet, usually within seconds.
+    The amount and fee leave your payout balance and the money goes to the wallet or bank account. Wallets usually get it within seconds.
   </Step>
   <Step title="You get the result">
     A `transfer.succeeded` or `transfer.failed` webhook. If a payout fails, the money goes back to your balance.
@@ -40,10 +43,11 @@ Payouts (called **transfers** in the API) send money from your [payout balance](
 
 ## Where you can send money
 
-| Network | `network` value (channel code) | Wallet number |
+| Network | `network` value (channel code) | Number to send to |
 | --- | --- | --- |
 | Wave | `1001` | 7 or 9 digits, starting with 2 to 9, without `220` |
 | Afrimoney | `1002` | 7 or 9 digits, starting with 2 to 9, without `220` |
+| Banks in The Gambia | The bank's code, like `2007` for Ecobank Gambia | Account number, 7 to 20 digits |
 
 To get the current list for your account, call `GET /v1/transfers/payout-channels`. The older names `wave` and `afrimoney` are still accepted, but use the codes in new integrations.
 
@@ -75,7 +79,7 @@ To get the current list for your account, call `GET /v1/transfers/payout-channel
 | `queued` | Your daily limit was reached, so it waits for the next day. The money is already set aside. See [Daily limits](/documentation/payouts/daily-limits). |
 | `pending` | We're sending it. |
 | `pending_review` | Our fraud checks are holding it. Review it in the dashboard. |
-| `completed` | The money reached the wallet. |
+| `completed` | The money reached the wallet or bank account. |
 | `failed` | It didn't go through. The money is back in your balance. |
 | `cancelled` | It was stopped before sending. The money is back in your balance. |
 | `reversed` | The money came back after it was sent. It's back in your balance. |
@@ -84,7 +88,7 @@ To get the current list for your account, call `GET /v1/transfers/payout-channel
 
 | Event | Sent when |
 | --- | --- |
-| `transfer.succeeded` | The money reached the wallet. |
+| `transfer.succeeded` | The money reached the wallet or bank account. |
 | `transfer.failed` | The payout failed. Your balance has been refunded. |
 | `transfer.reversed` | The money came back, either because you reversed it, or because nobody claimed a Wave payout. Your balance has been refunded. |
 | `transfer.flagged` | Our fraud checks are holding the payout for review. |

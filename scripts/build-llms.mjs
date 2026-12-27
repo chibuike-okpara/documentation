@@ -4,7 +4,7 @@ import fs from "node:fs";
 
 const BASE = "https://docs.modempay.com/";
 const INTRO =
-  "> Modem Pay is a payments API for The Gambia. Accept Wave, Afrimoney, QMoney, APS, Yonna and card payments, send mobile money payouts, split revenue with partners, and send invoices. REST API at https://api.modempay.com/v1, authenticated with `Authorization: Bearer sk_...`. SDKs: modem-pay (npm), modempay (pip), modempay/modempay-php (Composer).";
+  "> Modem Pay is a payments API for The Gambia. Accept Wave, Afrimoney, QMoney, APS, Yonna and card payments, send payouts to mobile money and any Gambian bank, split revenue with partners, and send invoices. REST API at https://api.modempay.com/v1, authenticated with `Authorization: Bearer sk_...`. SDKs: modem-pay (npm), modempay (pip), modempay/modempay-php (Composer).";
 
 const { navigation } = JSON.parse(fs.readFileSync("docs.json", "utf8"));
 

@@ -50,18 +50,25 @@ Here is a recent snapshot of the payout channels. This is a **sample only**, alw
 | ------ | ----------------- | -------------- | ------- |
 | `1001` | Wave Mobile Money | `mobile_money` | `gm`    |
 | `1002` | Afrimoney         | `mobile_money` | `gm`    |
-| `2007` | Ecobank Gambia    | `bank`         | `gm`    |
-| `2006` | Trust Bank Ltd    | `bank`         | `gm`    |
-| `2005` | GT Bank           | `bank`         | `gm`    |
 | `2004` | Zenith Bank       | `bank`         | `gm`    |
+| `2005` | GT Bank           | `bank`         | `gm`    |
+| `2006` | Trust Bank Ltd    | `bank`         | `gm`    |
+| `2007` | Ecobank Gambia    | `bank`         | `gm`    |
+| `2008` | Bloombank         | `bank`         | `gm`    |
+| `2009` | AGIB              | `bank`         | `gm`    |
+| `2010` | Access Bank       | `bank`         | `gm`    |
+| `2011` | MegaBank Gambia   | `bank`         | `gm`    |
+| `2013` | Vista Bank        | `bank`         | `gm`    |
+| `2014` | FirstBank Gambia  | `bank`         | `gm`    |
+| `2015` | BSIC Bank         | `bank`         | `gm`    |
 
 The `type` tells you whether a channel is a mobile money wallet or a bank. Only channels that are switched on right now are returned, so load the list before you build a batch.
 
-<Warning>
-  Bank channels may appear in the payout channels list before bank payouts are
-  fully open. Check that the channel's `code` is in the list before letting
-  users send to it.
-</Warning>
+<Note>
+  You can pay accounts at any bank in The Gambia. If a bank has a problem, its
+  channel may be switched off for a while and leave the list, so check the list
+  before letting users send to it.
+</Note>
 
 ## Send a bulk payout
 

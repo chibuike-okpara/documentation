@@ -1,6 +1,6 @@
 # Modem Pay
 
-> Modem Pay is a payments API for The Gambia. Accept Wave, Afrimoney, QMoney, APS, Yonna and card payments, send mobile money payouts, split revenue with partners, and send invoices. REST API at https://api.modempay.com/v1, authenticated with `Authorization: Bearer sk_...`. SDKs: modem-pay (npm), modempay (pip), modempay/modempay-php (Composer).
+> Modem Pay is a payments API for The Gambia. Accept Wave, Afrimoney, QMoney, APS, Yonna and card payments, send payouts to mobile money and any Gambian bank, split revenue with partners, and send invoices. REST API at https://api.modempay.com/v1, authenticated with `Authorization: Bearer sk_...`. SDKs: modem-pay (npm), modempay (pip), modempay/modempay-php (Composer).
 
 ## Get started
 
@@ -43,9 +43,9 @@
 
 ## Send money
 
-- [Payouts](https://docs.modempay.com/documentation/payouts/overview): Send money from your Modem Pay balance to mobile wallets, one person or a thousand at a time.
+- [Payouts](https://docs.modempay.com/documentation/payouts/overview): Send money from your Modem Pay balance to mobile wallets and bank accounts, one person or a thousand at a time.
 - [Send a mobile money payout](https://docs.modempay.com/documentation/payouts/mobile-money): Send money from your balance to a mobile money wallet.
-- [Send a bank payout](https://docs.modempay.com/documentation/payouts/bank): Send money from your balance to a bank account.
+- [Send a bank payout](https://docs.modempay.com/documentation/payouts/bank): Send money from your balance to an account at any bank in The Gambia.
 - [Bulk payouts](https://docs.modempay.com/documentation/payouts/bulk-payout)
 - [Payout channels](https://docs.modempay.com/documentation/payouts/payout-channels): See where your account can send money right now: which wallets and banks, in which country.
 - [Payout fees](https://docs.modempay.com/documentation/payouts/fees): See exactly what a payout will cost before you send it.
