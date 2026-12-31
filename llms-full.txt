@@ -64,17 +64,6 @@ Go from sign-up to your first test payment. Nothing here moves real money.
   <Step title="Create your account">
     Sign up on the [dashboard](https://merchant.modempay.com) with an email address you'll keep. Disposable inboxes are refused.
 
-    <iframe
-      width="100%"
-      height="400"
-      src="https://www.youtube.com/embed/xY_ysj40diU?si=5_BdUUsXZmfnIUQu"
-      title="Creating a Modem Pay account"
-      frameborder="0"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allowfullscreen
-    ></iframe>
-
   </Step>
 
   <Step title="Copy your secret key">
@@ -1393,18 +1382,6 @@ Source: https://docs.modempay.com/documentation/payment-intents/create
 Four common ways to create a payment, from just an amount to a saved customer's wallet.
 
 You only need an `amount`. Add more details to fill in checkout for the customer, limit how they pay, or charge a method they saved before. Every option is listed in [Payment intents](/documentation/payment-intents/overview#what-you-can-send).
-
-<iframe
-  width="100%"
-  height="425"
-  src="https://www.youtube.com/embed/Gox1JSWZYdg?si=YoJPOWZHxGNiaRUt"
-  title="YouTube video player"
-  frameborder="0"
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-  referrerpolicy="strict-origin-when-cross-origin"
-  allowfullscreen
-></iframe>
-
 
 ## Just the amount
 
