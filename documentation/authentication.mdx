@@ -5,22 +5,18 @@ description: "How to authenticate, and how to limit what each key can do."
 
 Every request to the Modem Pay API needs a **secret key**. You create and manage keys in the dashboard under **Developers → API keys**.
 
-## Your two kinds of key
-
 | Key | Looks like | Where it goes |
 | --- | --- | --- |
-| **Secret key** | `sk_test_…` / `sk_live_…` | Your server only. Used by the SDKs and the API. |
-| **Public key** | `pk_test_…` / `pk_live_…` | Your website. Used by the pay button, checkout pop-up and HTML Checkout. |
+| **Secret key** | `sk_test_…` / `sk_live_…` | Your server only, with the SDKs and the API. |
+| **Public key** | `pk_test_…` / `pk_live_…` | Your website, with the pay button, checkout pop-up and HTML Checkout. |
 
-`test` keys only touch test data. `live` keys move real money. A test key can't see live data, and a live key can't see test data.
+`test` keys never move real money. `live` keys do. Neither can see the other's data.
 
 <Warning>
   Never put a secret key in a website, mobile app or public repository. Anyone with it can act on your account. If one leaks, [roll it](#roll-a-key) straight away.
 </Warning>
 
-<Note>
-  Modem Pay stores only a hash of each secret key. You see the full key **once**, when you create it. Save it somewhere safe, like your server's environment variables. If you lose it, roll the key to get a new one.
-</Note>
+You see a secret key **once**, when you create it, so save it somewhere safe. If you lose it, roll it to get a new one.
 
 ## Make a request
 
@@ -54,34 +50,22 @@ curl https://api.modempay.com/v1/balances \
 
 ## Full-access and restricted keys
 
-A **full-access** key can call every endpoint. That's convenient, but risky: if it leaks, someone could send payouts from your balance.
+A **full-access** key can call every endpoint. If it leaks, someone could send payouts from your balance.
 
-A **restricted** key can only do what you allow. Give each system its own restricted key with just the permissions it needs. For example, your website's checkout only needs to create payments. It never needs to send money.
+A **restricted** key can only do what you allow. Give each system its own, with just the access it needs. When you create one, you can set:
 
-When you create a restricted key in the dashboard you can set:
-
-<CardGroup cols={2}>
-  <Card title="Permissions" icon="list-check">
-    Pick exactly which resources it can read or change.
-  </Card>
-  <Card title="Expiry" icon="clock">
-    1 day, 7 days, 30 days, 90 days, 1 year, never, or a date you choose.
-  </Card>
-  <Card title="Allowed IP addresses" icon="network-wired">
-    Up to 20 IP addresses or ranges. Requests from anywhere else are refused.
-  </Card>
-  <Card title="Payout limits" icon="gauge">
-    A maximum per payout and per day, for keys that can send money.
-  </Card>
-</CardGroup>
+- **Permissions:** which resources it can read or change.
+- **Expiry:** 1, 7, 30 or 90 days, 1 year, never, or a date you choose.
+- **Allowed IP addresses:** up to 20 addresses or ranges. Requests from anywhere else are refused.
+- **Payout limits:** the most it can send per payout and per day.
 
 You can have up to **5** active full-access keys and **20** active restricted keys per account and mode.
 
-Restricted keys use the same prefixes as full-access keys: `sk_test_` and `sk_live_`. You can't tell them apart by the key itself.
+Both kinds start with `sk_`, so you can't tell them apart by the key itself.
 
 ### Permissions
 
-Each permission is a resource and an access level, like `payments:write`. A `write` permission includes `read` for the same resource.
+Written like `payments:write`. `write` includes `read` for the same resource.
 
 | Permission | `read` lets the key… | `write` lets the key… |
 | --- | --- | --- |
@@ -101,8 +85,6 @@ Each permission is a resource and an access level, like `payments:write`. A `wri
 
 ### Ready-made sets
 
-The dashboard offers three starting points:
-
 | Preset | Includes | Good for |
 | --- | --- | --- |
 | **Read only** | Every `read` permission | Reporting, accounting, dashboards |
@@ -120,28 +102,17 @@ For bulk payouts, every item counts. If a request would go over a limit, it's re
 
 ## IP allowlists
 
-There are two levels:
-
-- **Per key:** set when you create the key. Applies to that key only.
-- **Per account:** set in the dashboard. Applies to every key on that account and mode.
-
-A request must pass both. Ranges use CIDR, like `203.0.113.0/24`.
+Set them **per key** when you create it, or **per account** in the dashboard for every key on that account and mode. A request must pass both. Ranges use CIDR, like `203.0.113.0/24`.
 
 ## Roll a key
 
-Rolling replaces a key with a new one. You choose how long the old key keeps working, from 0 hours up to 7 days (24 hours by default), so you can update your servers without downtime. The new key keeps the old key's permissions.
+Rolling replaces a key with a new one that has the same permissions. The old key keeps working for as long as you choose, from 0 hours to 7 days (24 hours by default), so you can update your servers without downtime.
 
-Roll a key straight away if:
-
-- it was committed to a code repository or shared in chat;
-- someone who had it leaves your team;
-- you see requests you don't recognise in the audit log.
+Roll a key straight away if it was shared or committed to a repository, if someone who had it leaves, or if you see requests you don't recognise in the audit log.
 
 To stop a key immediately, **revoke** it instead.
 
 ## When a key is refused
-
-Errors from key checks include a `code` you can act on:
 
 | Status | `code` | What it means |
 | --- | --- | --- |
@@ -163,5 +134,5 @@ Errors from key checks include a `code` you can act on:
 ```
 
 <Tip>
-  Keys with an expiry date send `X-Key-Expires-At` (ISO 8601) and `X-Key-Days-Remaining` (whole days, rounded up) on every response. Restricted keys also send `X-Key-Restricted: true`. Alert when `X-Key-Days-Remaining` drops below your roll window so a key never expires by surprise.
+  Keys with an expiry date send `X-Key-Expires-At` (ISO 8601) and `X-Key-Days-Remaining` (whole days, rounded up) on every response. Restricted keys also send `X-Key-Restricted: true`. Set an alert on it so a key never expires by surprise.
 </Tip>

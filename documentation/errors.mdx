@@ -3,7 +3,7 @@ title: "Errors"
 description: "What errors look like, what each status means, and when to retry."
 ---
 
-When a request fails, Modem Pay returns an HTTP status of 400 or higher and a JSON body with a `message` you can show or log. Many errors also have a `code` your code can check.
+A failed request returns a status of 400 or higher and a JSON body with a `message`. Many errors also have a `code`.
 
 ```json
 {
@@ -13,18 +13,16 @@ When a request fails, Modem Pay returns an HTTP status of 400 or higher and a JS
 }
 ```
 
-<Tip>
-  Check `code` in your logic, not `message`. Messages are written for people and may change. Codes don't.
-</Tip>
+Check `code` in your logic, not `message`. Messages may change. Codes don't.
 
 ## Status codes
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
-| `400` | The request is missing something or has a wrong value. Validation errors list every problem in `message`, separated by commas. | Fix the request. Don't retry it unchanged. |
+| `400` | Something is missing or wrong. `message` lists every problem, separated by commas. | Fix the request. Don't retry it unchanged. |
 | `401` | No API key, or the key is wrong, revoked or expired. | Check the key. See [API keys](/documentation/authentication#when-a-key-is-refused). |
 | `403` | The key works but isn't allowed to do this, or the IP address isn't allowed. | Add the permission or IP address, or use another key. |
-| `404` | The thing you asked for doesn't exist, or belongs to another account or mode. | Check the ID, and that you're using a test key for test data and a live key for live data. |
+| `404` | It doesn't exist, or belongs to another account or mode. | Check the ID, and that your key is from the same mode. |
 | `409` | The request clashes with the current state, for example a duplicate. | Fetch the latest state before trying again. |
 | `410` | The endpoint has been removed. | Move to the endpoint named in `message`. |
 | `413` | The request body is too large. | Send less data per request. |
@@ -66,7 +64,7 @@ Refunds have their own codes, such as `refund_window_closed`. See [Refund errors
 
 ## Rate limits
 
-Requests to `/v1` are limited per business over a rolling 15-minute window. Every request counts, reads included: balance, limits, fee quotes, looking up a payout and account lookups. A bulk payout counts as one request, however many items it has. Payouts have their own, stricter limits to protect your balance.
+Requests to `/v1`, reads included, are limited per business over a rolling 15-minute window. A bulk payout counts as one request, however many people it pays. Payouts also have their own, stricter limits.
 
 When you hit a limit you get a `429`:
 
@@ -77,19 +75,17 @@ When you hit a limit you get a `429`:
 }
 ```
 
-Wait `retryAfter` seconds before trying again. Responses also carry the standard `RateLimit` headers, so you can slow down before you reach the limit.
+Wait `retryAfter` seconds before trying again. The standard `RateLimit` headers show how close you are to the limit.
 
-This `429` has no `code`. A `429` with a `code`, such as `DAILY_LIMIT_EXCEEDED`, is a payout limit, not a request limit. Either way nothing was sent.
+This `429` has no `code`. One with a `code`, such as `DAILY_LIMIT_EXCEEDED`, is a payout limit. Either way, nothing was sent.
 
-Paying many people at once? Send one [bulk payout](/documentation/payouts/bulk-payout) instead of many single requests. It counts as one request.
-
-Checkout has its own limits, to stop scripts from flooding it. If someone opens or tries to pay too many checkouts in a few minutes, they see "Too many payment attempts. Please wait a few minutes and try again." Ordinary customers don't reach it. If you create payments for many customers, do it from your server with your secret key, not from one browser.
+Checkout has its own limit to stop scripts. If you create payments for many customers, do it from your server with your secret key, not from one browser.
 
 Need a higher limit? Email [info@modempay.com](mailto:info@modempay.com) with your expected volume.
 
 ## Retries in the SDKs
 
-The SDKs retry failed requests that are likely to be temporary, such as network errors and `5xx` responses. They try up to **3 times** by default, waiting a little longer each time.
+The SDKs retry network errors and `5xx` responses up to **3 times** by default, waiting a little longer each time.
 
 <CodeGroup>
 ```javascript nodejs
@@ -102,15 +98,15 @@ modem_pay = ModemPay(api_key="sk_test_...", config={"maxRetries": 3})
 ```
 </CodeGroup>
 
-To hide the retry log lines but keep retrying, set `RETRY_LOGGING=false` in your environment.
+To hide the retry log lines, set `RETRY_LOGGING=false` in your environment.
 
 <Warning>
-  Before retrying a payout yourself, send the same `Idempotency-Key` header as the first attempt. Then a retry can never pay someone twice. See [Mobile money payouts](/documentation/payouts/mobile-money#send-a-payout).
+  If you retry a payout yourself, send the same `Idempotency-Key` as the first attempt, so it can never pay someone twice. See [Mobile money payouts](/documentation/payouts/mobile-money#send-a-payout).
 </Warning>
 
 ## Timeouts
 
-SDK requests time out after **60 seconds** by default. You can change this (in seconds):
+SDK requests time out after **60 seconds** by default. To change it, in seconds:
 
 <CodeGroup>
 ```javascript nodejs
@@ -123,4 +119,4 @@ modem_pay = ModemPay(api_key="sk_test_...", config={"timeout": 20})
 ```
 </CodeGroup>
 
-If a payment or payout request times out, don't assume it failed. Look it up by ID or reference first, or wait for the webhook.
+**A timeout doesn't mean the payment or payout failed.** Look it up by ID or reference first, or wait for the webhook.

@@ -3,7 +3,7 @@ title: "Choose an integration"
 description: "Five ways to accept payments, from no code at all to full control."
 ---
 
-All five options use the same checkout, accept the same payment methods and send the same webhooks. They differ in how much you build.
+All five take the same payment methods and send the same webhooks. They differ in how much you build.
 
 |                                                         | Code needed               | Customer pays on                | Key used | Best for                                             |
 | ------------------------------------------------------- | ------------------------- | ------------------------------- | -------- | ---------------------------------------------------- |
@@ -13,37 +13,25 @@ All five options use the same checkout, accept the same payment methods and send
 | [Checkout pop-up](/documentation/payments/modem-inline) | A few lines of JavaScript | A pop-up on your page           | Public   | Shops that want to react in the browser              |
 | [Your own checkout](/documentation/payments/custom)     | Server code               | Modem Pay's page or your own UI | Secret   | Apps with a backend, split payments, saved customers |
 
-<Tip>
-  **New to Modem Pay?** Start with [Payment
-  Links](/documentation/core/payment-links) — no code, about 5 minutes. Building
-  an app with a backend? Jump to [your own
-  checkout](/documentation/payments/custom).
-</Tip>
+Not sure? Start with [payment links](/documentation/core/payment-links).
 
 ## Payment methods
 
-Customers choose how to pay at checkout. Which methods appear depends on your account and country.
+**Mobile wallets:** Wave, Afrimoney, QMoney, APS and Yonna. **Cards:** switched on per business.
 
-| Method    | Type          |
-| --------- | ------------- |
-| Wave      | Mobile wallet |
-| Afrimoney | Mobile wallet |
-| QMoney    | Mobile wallet |
-| APS       | Mobile wallet |
-| Yonna     | Mobile wallet |
-| Card      | Bank card     |
+Customers choose at checkout. What they see depends on your account and country.
 
 <Note>
-  **Cards are switched on per business.** Mobile wallets work from the start, but cards don't appear at checkout until Modem Pay turns them on for you. To ask, email [info@modempay.com](mailto:info@modempay.com). They aren't available to every type of business.
+  Cards don't appear at checkout until Modem Pay turns them on for you. To ask, email [info@modempay.com](mailto:info@modempay.com). They aren't available to every type of business.
 </Note>
 
-To list the wallets switched on for your account, call `GET /v1/payments/gateways`. See [Collection channels](/documentation/payments/collection-channels).
-
-To limit the choice for one payment, set `payment_methods` when you create it, for example `["wallet"]` to hide cards. To charge a wallet you already know without the customer choosing one, use [direct charge](/documentation/payment-intents/direct-charge).
+- **See your wallets:** call `GET /v1/payments/gateways`. See [Collection channels](/documentation/payments/collection-channels).
+- **Limit the choice for one payment:** set `payment_methods` when you create it, for example `["wallet"]` to hide cards.
+- **Charge a wallet you already know:** use [direct charge](/documentation/payment-intents/direct-charge).
 
 ## Every integration, the same rules
 
 - **Minimum amount** is 10 GMD.
-- **Whole dalasi.** Most mobile wallets don't take decimals, so every payment amount is rounded **up** to the next whole dalasi when the payment is created: `1216.58` is charged as `1217`. The rounded amount is what the customer pays and what comes back in `amount` on the payment, the transaction and webhooks. If you check the amount against your own order, round your total up first, or price in whole dalasi.
+- **Amounts are rounded up to a whole dalasi:** `1216.58` is charged as `1217`, and `1217` is what comes back in `amount` on the payment, the transaction and webhooks. Before you compare it with your own order, round your total up too.
 - **Confirm payments on your server.** Use the [webhook](/documentation/core/webhooks) or [verify the payment](/documentation/payment-intents/management). Never trust only a redirect or a browser callback.
 - **Keep secret keys on your server.** Browser options use your public key.

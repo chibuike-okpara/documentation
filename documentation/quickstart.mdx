@@ -3,28 +3,15 @@ title: "Quickstart"
 description: Accept your first payment with Modem Pay in a few minutes.
 ---
 
-Modem Pay lets you accept **Wave, Afrimoney, QMoney, APS, Yonna and card** payments through one integration. You build once, and your customers pay with whichever method they prefer. Cards are [switched on per business](/documentation/payments/overview#payment-methods).
+Go from sign-up to your first test payment. Nothing here moves real money.
 
-This page takes you from sign-up to your first test payment.
-
-## Before you start
-
-| You need                        | Where to get it                                           |
-| ------------------------------- | --------------------------------------------------------- |
-| A Modem Pay account             | [Sign up on the dashboard](https://merchant.modempay.com) |
-| Your API keys                   | Dashboard, under **Developers → API keys**                |
-| A URL to send customers back to | Your website or app                                       |
-
-<Note>
-  Everything on this page works in **test mode**. No real money moves until you
-  [go live](#go-live).
-</Note>
-
-## Accept your first payment
+<Tip>
+  No backend? Use [payment links](/documentation/core/payment-links) or [HTML Checkout](/documentation/payments/html-checkout) instead.
+</Tip>
 
 <Steps>
   <Step title="Create your account">
-    Register on the [Modem Pay dashboard](https://merchant.modempay.com) with an email address you'll keep. Temporary and disposable inboxes are refused. This short video walks you through it:
+    Sign up on the [dashboard](https://merchant.modempay.com) with an email address you'll keep. Disposable inboxes are refused.
 
     <iframe
       width="100%"
@@ -39,22 +26,17 @@ This page takes you from sign-up to your first test payment.
 
   </Step>
 
-  <Step title="Copy your API keys">
-    You get two kinds of keys from the dashboard:
-
-    | Key | Starts with | Use it |
-    | --- | --- | --- |
-    | Secret key | `sk_test_` / `sk_live_` | On your **server only**, with the SDKs and API |
-    | Public key | `pk_test_` / `pk_live_` | In your **website**, with HTML Checkout |
+  <Step title="Copy your secret key">
+    In the dashboard, open **Developers → API keys** and copy the key that starts with `sk_test_`.
 
     <Warning>
-    Never put your secret key in a website, mobile app or public repository. Anyone with it can act on your account.
+    Keep it on your server. Never put it in a website, mobile app or public repository.
     </Warning>
 
   </Step>
 
   <Step title="Create a payment">
-    From your server, create a **payment intent** with the amount to charge. Modem Pay returns a `payment_link`.
+    [Install an SDK](/documentation/installation), then create a payment from your server:
 
     <CodeGroup>
     ```javascript nodejs
@@ -100,160 +82,25 @@ This page takes you from sign-up to your first test payment.
     ```
     </CodeGroup>
 
-    Amounts are in **GMD**, and the minimum is **10 GMD**.
+    Amounts are in **GMD**. The minimum is **10 GMD**.
 
   </Step>
 
   <Step title="Send your customer to pay">
-    Redirect the customer to the `payment_link`. They choose how to pay and complete the payment on Modem Pay's checkout.
-
-    When they finish, they come back to your `return_url`. If they cancel, they go to your `cancel_url`.
-
-    Use the `return_url` to show a "thank you" page. Don't use it to decide that the order is paid.
+    Redirect the customer to the `payment_link`. After paying, they come back to your `return_url`. If they cancel, they go to your `cancel_url`.
 
   </Step>
 
-  <Step title="Confirm the payment with webhooks">
-    Add your webhook URL in the dashboard. Modem Pay notifies your server when a payment changes, for example `charge.succeeded` or `charge.cancelled`.
+  <Step title="Confirm the payment">
+    Add your webhook URL in the dashboard. When you receive `charge.succeeded`, mark the order as paid. See [Webhooks](/documentation/core/webhooks).
 
     <Warning>
-    **Arriving at your `return_url` is not proof of payment.** It's an ordinary web address: anyone can open it without paying, and anything in it can be typed by hand. Mark orders as paid **from the webhook**, or by [checking the payment](/documentation/payment-intents/management#check-a-payment) on your server. Never from the redirect alone.
+    **Reaching your `return_url` is not proof of payment.** Anyone can open that address without paying. Trust only the webhook, or [check the payment](/documentation/payment-intents/management#check-a-payment) from your server.
     </Warning>
-
-    The webhook also arrives when a customer closes the page before they get back to your site.
 
   </Step>
 </Steps>
-
-That's it. You've accepted a test payment.
-
-<Tip>
-  **Prefer the terminal?** The [Modem Pay CLI](/documentation/cli) does the same in three commands, and forwards test webhooks to your laptop:
-
-  ```bash
-  npm install -g modem-pay-cli
-  modempay login
-  modempay transaction init --amount 100
-  ```
-
-  Then run `modempay listen --forward-url http://localhost:3000/webhook` to receive webhooks while you build.
-</Tip>
-
----
-
-## Choose how to integrate
-
-The steps above use an **SDK**. If you'd rather not write server code, use **HTML Checkout**.
-
-|             | SDK / API                                                 | HTML Checkout                   |
-| ----------- | --------------------------------------------------------- | ------------------------------- |
-| Best for    | Apps and sites with a backend                             | Simple websites, quick launches |
-| Code needed | Server code                                               | A single HTML form              |
-| Key used    | Secret key (`sk_`)                                        | Public key (`pk_`)              |
-| Control     | Full: payment intents, split payments, transfers, refunds | Collect payments                |
-
-### HTML Checkout
-
-Add a form to your page that posts the payment details to Modem Pay. When the customer clicks **Pay Now**, they're taken to checkout.
-
-Try it here:
-
-<iframe
-  height="400"
-  width="100%"
-  title="Modem Pay HTML Checkout"
-  src="https://codepen.io/mercury-sms/embed/WNVLZwe?default-tab=html%2Cresult"
-  frameborder="0"
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-  referrerpolicy="strict-origin-when-cross-origin"
-  allowfullscreen
-></iframe>
-
-The form posts to `https://test.checkout.modempay.com/api/pay` with these fields:
-
-| Field            | Required    | Description                                      |
-| ---------------- | ----------- | ------------------------------------------------ |
-| `public_key`     | Yes         | Your public key (`pk_test_...` or `pk_live_...`) |
-| `amount`         | Yes         | Amount in GMD, at least 10                       |
-| `currency`       | No          | `GMD`                                            |
-| `return_url`     | Recommended | Where the customer goes after paying             |
-| `cancel_url`     | Recommended | Where the customer goes if they cancel           |
-| `customer_name`  | No          | Prefills checkout                                |
-| `customer_email` | No          | Prefills checkout                                |
-| `customer_phone` | No          | Prefills checkout                                |
-| `metadata`       | No          | Your own data, e.g. an order ID.                 |
-
-Example of what Modem Pay receives:
-
-```json
-{
-  "public_key": "pk_test_...",
-  "amount": "450",
-  "currency": "GMD",
-  "customer_name": "Zypheron Kade",
-  "customer_email": "usr@example.com",
-  "customer_phone": "7000001",
-  "return_url": "https://yoursite.com/payment/success",
-  "cancel_url": "https://yoursite.com/payment/cancelled",
-  "metadata": { "order_id": "1042" }
-}
-```
-
-Redirects and webhooks work exactly as in the SDK flow above.
-
----
 
 ## Go live
 
-When your test payments work:
-
-<Steps>
-  <Step title="Complete KYC">
-    Submit your business verification from the dashboard. This is required
-    before you can accept real payments.
-  </Step>
-  <Step title="Switch to live mode">
-    Once KYC is approved, switch to **live mode** in the dashboard and replace
-    your `test` keys with your `live` keys.
-  </Step>
-  <Step title="Run one real payment">
-    Make a small real payment and check that your webhook marks the order as
-    paid.
-  </Step>
-</Steps>
-
-See the full [go-live checklist](/documentation/test-mode#go-live-checklist).
-
-<Note>
-  Test and live are kept separate. Payments and sub-accounts created in test
-  mode don't exist in live mode, and the reverse.
-</Note>
-
-## What's next
-
-<CardGroup cols={2}>
-  <Card
-    title="Split payments"
-    icon="arrows-split-up-and-left"
-    href="/documentation/split-payments/overview"
-  >
-    Share each payment with partners automatically.
-  </Card>
-  <Card title="Webhooks" icon="bell" href="/documentation/core/webhooks">
-    React to payments, refunds and transfers on your server.
-  </Card>
-  <Card
-    title="Payouts"
-    icon="paper-plane"
-    href="/documentation/payouts/overview"
-  >
-    Send money to Wave and Afrimoney wallets.
-  </Card>
-  <Card
-    title="Refunds"
-    icon="rotate-left"
-    href="/documentation/payment-intents/refund"
-  >
-    Return money to a customer, in full or in part, for up to 30 days.
-  </Card>
-</CardGroup>
+Submit your business documents (KYC) in the dashboard. Once they're approved, swap your `test` keys for `live` keys and make one small real payment. Follow the [go-live checklist](/documentation/test-mode#go-live-checklist).

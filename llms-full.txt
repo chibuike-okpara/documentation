@@ -5,177 +5,47 @@ Source: https://docs.modempay.com/documentation/introduction
 
 Accept mobile money and card payments, pay people, and split revenue in dalasi, all through one API.
 
-Modem Pay is one API for getting paid and paying people in The Gambia. Your customers pay with **Wave, Afrimoney, QMoney, APS, Yonna or card** (cards are [switched on per business](/documentation/payments/overview#payment-methods)). You get one balance, one dashboard and one set of webhooks.
+Modem Pay is one API for getting paid and paying people in The Gambia. Customers pay with **Wave, Afrimoney, QMoney, APS, Yonna or card** (cards are [switched on per business](/documentation/payments/overview#payment-methods)).
 
 <CardGroup cols={2}>
   <Card title="Quickstart" icon="rocket" href="/documentation/quickstart">
     Take your first test payment in about five minutes.
   </Card>
-  <Card
-    title="Choose an integration"
-    icon="signs-post"
-    href="/documentation/payments/overview"
-  >
-    No code, a few lines of HTML, or a full API. Pick what fits.
+  <Card title="Choose an integration" icon="signs-post" href="/documentation/payments/overview">
+    No code, a few lines of HTML, or a full API.
   </Card>
 </CardGroup>
 
-## Get paid
+## What do you want to do?
 
-<CardGroup cols={3}>
-  <Card
-    title="Payment links"
-    icon="link"
-    href="/documentation/core/payment-links"
-  >
-    Share a link on WhatsApp, SMS or social media. No website needed.
-  </Card>
-  <Card
-    title="Pay button"
-    icon="hand-pointer"
-    href="/documentation/payments/drop-in"
-  >
-    One HTML tag adds a payment button to any page.
-  </Card>
-  <Card
-    title="Checkout pop-up"
-    icon="window-restore"
-    href="/documentation/payments/modem-inline"
-  >
-    Customers pay without leaving your site.
-  </Card>
-  <Card
-    title="Payment intents"
-    icon="code"
-    href="/documentation/payment-intents/overview"
-  >
-    Full control from your server: create, charge, verify, cancel.
-  </Card>
-  <Card
-    title="Direct charge"
-    icon="mobile-screen"
-    href="/documentation/payment-intents/direct-charge"
-  >
-    Send the payment request straight to the customer's wallet.
-  </Card>
-  <Card
-    title="Invoices"
-    icon="file-invoice"
-    href="/billing/invoices/introduction"
-  >
-    Itemised bills with due dates, reminders and overdue tracking.
-  </Card>
-  <Card
-    title="Virtual terminals"
-    icon="qrcode"
-    href="/documentation/virtual-terminal"
-  >
-    A QR code for each counter, with WhatsApp alerts for staff.
-  </Card>
-  <Card title="Coupons" icon="ticket" href="/documentation/core/coupons">
-    Percentage or fixed discounts with limits and expiry dates.
-  </Card>
-</CardGroup>
+| Get paid | |
+| --- | --- |
+| [Payment links](/documentation/core/payment-links) | Share a link. No website needed. |
+| [Pay button](/documentation/payments/drop-in) | Add one HTML tag to your page. |
+| [Checkout pop-up](/documentation/payments/modem-inline) | Customers pay without leaving your site. |
+| [Payment intents](/documentation/payment-intents/overview) | Full control from your server. |
+| [Direct charge](/documentation/payment-intents/direct-charge) | Send the request straight to a wallet. |
+| [Invoices](/billing/invoices/introduction) | Itemised bills with due dates and reminders. |
+| [Virtual terminals](/documentation/virtual-terminal) | A QR code for each counter. |
+| [Coupons](/documentation/core/coupons) | Percentage or fixed discounts. |
 
-## Move money
+| Move money | |
+| --- | --- |
+| [Payouts](/documentation/payouts/overview) | Send to Wave, Afrimoney and any bank in The Gambia. |
+| [Bulk payouts](/documentation/payouts/bulk-payout) | Pay up to 1,000 people with one request. |
+| [Split payments](/documentation/split-payments/overview) | Share each payment with partners automatically. |
+| [Refunds](/documentation/payment-intents/refund) | Give money back, in full or in part, for up to 30 days. |
+| [Payout reversals](/documentation/payouts/reversals) | Pull back a Wave payout sent by mistake. |
+| [Balances](/documentation/core/balances) | See what's settling and what you can spend. |
 
-<CardGroup cols={3}>
-  <Card
-    title="Payouts"
-    icon="paper-plane"
-    href="/documentation/payouts/overview"
-  >
-    Send money to Wave, Afrimoney and any bank in The Gambia.
-  </Card>
-  <Card
-    title="Bulk payouts"
-    icon="users"
-    href="/documentation/payouts/bulk-payout"
-  >
-    Pay up to 1,000 people with one request.
-  </Card>
-  <Card
-    title="Split payments"
-    icon="arrows-split-up-and-left"
-    href="/documentation/split-payments/overview"
-  >
-    Share each payment with partners automatically.
-  </Card>
-  <Card
-    title="Refunds"
-    icon="rotate-left"
-    href="/documentation/payment-intents/refund"
-  >
-    Give money back, in full or in part, for up to 30 days.
-  </Card>
-  <Card
-    title="Payout reversals"
-    icon="arrow-rotate-left"
-    href="/documentation/payouts/reversals"
-  >
-    Pull back a Wave payout sent by mistake.
-  </Card>
-  <Card title="Balances" icon="wallet" href="/documentation/core/balances">
-    See what's waiting to settle and what you can spend.
-  </Card>
-</CardGroup>
+| Build | |
+| --- | --- |
+| [API keys](/documentation/authentication) | Give each system only the access it needs. |
+| [Webhooks](/documentation/core/webhooks) | Signed events when something changes. |
+| [Modem Pay CLI](/documentation/cli) | Receive test webhooks on your laptop. |
+| [SDKs](/documentation/installation) | Node.js, Python and PHP, plus [Laravel](/laravel/quickstart) and [WooCommerce](/plugins/woocommerce). |
 
-## Build safely
-
-<CardGroup cols={3}>
-  <Card
-    title="Restricted API keys"
-    icon="key"
-    href="/documentation/authentication"
-  >
-    Give each system only the access it needs, with expiry, IP limits and payout
-    caps.
-  </Card>
-  <Card title="Webhooks" icon="bell" href="/documentation/core/webhooks">
-    Signed events for payments, payouts, customers and invoices.
-  </Card>
-  <Card title="Modem Pay CLI" icon="terminal" href="/documentation/cli">
-    Receive test webhooks on your laptop and trigger sample events.
-  </Card>
-</CardGroup>
-
-## How it works
-
-<Steps>
-  <Step title="Build in test mode">
-    Every account starts with test keys (`sk_test_`, `pk_test_`). Nothing you do
-    with them moves real money.
-  </Step>
-  <Step title="Get verified">
-    Submit your business documents (KYC) from the dashboard.
-  </Step>
-  <Step title="Go live">
-    Swap your test keys for live keys (`sk_live_`, `pk_live_`). Your code stays
-    the same.
-  </Step>
-</Steps>
-
-See [Test mode and going live](/documentation/test-mode) for the full checklist.
-
-## Libraries and tools
-
-|           | Install                                                                              |
-| --------- | ------------------------------------------------------------------------------------ |
-| Node.js   | `npm install modem-pay`                                                              |
-| Python    | `pip install modempay`                                                               |
-| PHP       | `composer require modempay/modempay-php`                                             |
-| Laravel   | [Laravel package](/laravel/quickstart)                                               |
-| WordPress | [WooCommerce plugin](/plugins/woocommerce)                                           |
-| CLI       | `npm install -g modem-pay-cli`                                                       |
-
-Prefer raw HTTP? Every SDK call is a plain JSON request to `https://api.modempay.com/v1` with your secret key in the `Authorization` header.
-
-<Tip>
-  Using an AI assistant? Point it at
-  [docs.modempay.com/llms.txt](https://docs.modempay.com/llms.txt), or use the
-  menu at the top of any page to copy it or open it in ChatGPT, Claude or
-  Cursor.
-</Tip>
+Using an AI assistant? Point it at [docs.modempay.com/llms.txt](https://docs.modempay.com/llms.txt).
 
 Need help? Email [info@modempay.com](mailto:info@modempay.com).
 
@@ -184,28 +54,15 @@ Source: https://docs.modempay.com/documentation/quickstart
 
 Accept your first payment with Modem Pay in a few minutes.
 
-Modem Pay lets you accept **Wave, Afrimoney, QMoney, APS, Yonna and card** payments through one integration. You build once, and your customers pay with whichever method they prefer. Cards are [switched on per business](/documentation/payments/overview#payment-methods).
+Go from sign-up to your first test payment. Nothing here moves real money.
 
-This page takes you from sign-up to your first test payment.
-
-## Before you start
-
-| You need                        | Where to get it                                           |
-| ------------------------------- | --------------------------------------------------------- |
-| A Modem Pay account             | [Sign up on the dashboard](https://merchant.modempay.com) |
-| Your API keys                   | Dashboard, under **Developers → API keys**                |
-| A URL to send customers back to | Your website or app                                       |
-
-<Note>
-  Everything on this page works in **test mode**. No real money moves until you
-  [go live](#go-live).
-</Note>
-
-## Accept your first payment
+<Tip>
+  No backend? Use [payment links](/documentation/core/payment-links) or [HTML Checkout](/documentation/payments/html-checkout) instead.
+</Tip>
 
 <Steps>
   <Step title="Create your account">
-    Register on the [Modem Pay dashboard](https://merchant.modempay.com) with an email address you'll keep. Temporary and disposable inboxes are refused. This short video walks you through it:
+    Sign up on the [dashboard](https://merchant.modempay.com) with an email address you'll keep. Disposable inboxes are refused.
 
     <iframe
       width="100%"
@@ -220,22 +77,17 @@ This page takes you from sign-up to your first test payment.
 
   </Step>
 
-  <Step title="Copy your API keys">
-    You get two kinds of keys from the dashboard:
-
-    | Key | Starts with | Use it |
-    | --- | --- | --- |
-    | Secret key | `sk_test_` / `sk_live_` | On your **server only**, with the SDKs and API |
-    | Public key | `pk_test_` / `pk_live_` | In your **website**, with HTML Checkout |
+  <Step title="Copy your secret key">
+    In the dashboard, open **Developers → API keys** and copy the key that starts with `sk_test_`.
 
     <Warning>
-    Never put your secret key in a website, mobile app or public repository. Anyone with it can act on your account.
+    Keep it on your server. Never put it in a website, mobile app or public repository.
     </Warning>
 
   </Step>
 
   <Step title="Create a payment">
-    From your server, create a **payment intent** with the amount to charge. Modem Pay returns a `payment_link`.
+    [Install an SDK](/documentation/installation), then create a payment from your server:
 
     <CodeGroup>
     ```javascript nodejs
@@ -281,258 +133,90 @@ This page takes you from sign-up to your first test payment.
     ```
     </CodeGroup>
 
-    Amounts are in **GMD**, and the minimum is **10 GMD**.
+    Amounts are in **GMD**. The minimum is **10 GMD**.
 
   </Step>
 
   <Step title="Send your customer to pay">
-    Redirect the customer to the `payment_link`. They choose how to pay and complete the payment on Modem Pay's checkout.
-
-    When they finish, they come back to your `return_url`. If they cancel, they go to your `cancel_url`.
-
-    Use the `return_url` to show a "thank you" page. Don't use it to decide that the order is paid.
+    Redirect the customer to the `payment_link`. After paying, they come back to your `return_url`. If they cancel, they go to your `cancel_url`.
 
   </Step>
 
-  <Step title="Confirm the payment with webhooks">
-    Add your webhook URL in the dashboard. Modem Pay notifies your server when a payment changes, for example `charge.succeeded` or `charge.cancelled`.
+  <Step title="Confirm the payment">
+    Add your webhook URL in the dashboard. When you receive `charge.succeeded`, mark the order as paid. See [Webhooks](/documentation/core/webhooks).
 
     <Warning>
-    **Arriving at your `return_url` is not proof of payment.** It's an ordinary web address: anyone can open it without paying, and anything in it can be typed by hand. Mark orders as paid **from the webhook**, or by [checking the payment](/documentation/payment-intents/management#check-a-payment) on your server. Never from the redirect alone.
+    **Reaching your `return_url` is not proof of payment.** Anyone can open that address without paying. Trust only the webhook, or [check the payment](/documentation/payment-intents/management#check-a-payment) from your server.
     </Warning>
-
-    The webhook also arrives when a customer closes the page before they get back to your site.
 
   </Step>
 </Steps>
-
-That's it. You've accepted a test payment.
-
-<Tip>
-  **Prefer the terminal?** The [Modem Pay CLI](/documentation/cli) does the same in three commands, and forwards test webhooks to your laptop:
-
-  ```bash
-  npm install -g modem-pay-cli
-  modempay login
-  modempay transaction init --amount 100
-  ```
-
-  Then run `modempay listen --forward-url http://localhost:3000/webhook` to receive webhooks while you build.
-</Tip>
-
----
-
-## Choose how to integrate
-
-The steps above use an **SDK**. If you'd rather not write server code, use **HTML Checkout**.
-
-|             | SDK / API                                                 | HTML Checkout                   |
-| ----------- | --------------------------------------------------------- | ------------------------------- |
-| Best for    | Apps and sites with a backend                             | Simple websites, quick launches |
-| Code needed | Server code                                               | A single HTML form              |
-| Key used    | Secret key (`sk_`)                                        | Public key (`pk_`)              |
-| Control     | Full: payment intents, split payments, transfers, refunds | Collect payments                |
-
-### HTML Checkout
-
-Add a form to your page that posts the payment details to Modem Pay. When the customer clicks **Pay Now**, they're taken to checkout.
-
-Try it here:
-
-<iframe
-  height="400"
-  width="100%"
-  title="Modem Pay HTML Checkout"
-  src="https://codepen.io/mercury-sms/embed/WNVLZwe?default-tab=html%2Cresult"
-  frameborder="0"
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-  referrerpolicy="strict-origin-when-cross-origin"
-  allowfullscreen
-></iframe>
-
-The form posts to `https://test.checkout.modempay.com/api/pay` with these fields:
-
-| Field            | Required    | Description                                      |
-| ---------------- | ----------- | ------------------------------------------------ |
-| `public_key`     | Yes         | Your public key (`pk_test_...` or `pk_live_...`) |
-| `amount`         | Yes         | Amount in GMD, at least 10                       |
-| `currency`       | No          | `GMD`                                            |
-| `return_url`     | Recommended | Where the customer goes after paying             |
-| `cancel_url`     | Recommended | Where the customer goes if they cancel           |
-| `customer_name`  | No          | Prefills checkout                                |
-| `customer_email` | No          | Prefills checkout                                |
-| `customer_phone` | No          | Prefills checkout                                |
-| `metadata`       | No          | Your own data, e.g. an order ID.                 |
-
-Example of what Modem Pay receives:
-
-```json
-{
-  "public_key": "pk_test_...",
-  "amount": "450",
-  "currency": "GMD",
-  "customer_name": "Zypheron Kade",
-  "customer_email": "usr@example.com",
-  "customer_phone": "7000001",
-  "return_url": "https://yoursite.com/payment/success",
-  "cancel_url": "https://yoursite.com/payment/cancelled",
-  "metadata": { "order_id": "1042" }
-}
-```
-
-Redirects and webhooks work exactly as in the SDK flow above.
-
----
 
 ## Go live
 
-When your test payments work:
-
-<Steps>
-  <Step title="Complete KYC">
-    Submit your business verification from the dashboard. This is required
-    before you can accept real payments.
-  </Step>
-  <Step title="Switch to live mode">
-    Once KYC is approved, switch to **live mode** in the dashboard and replace
-    your `test` keys with your `live` keys.
-  </Step>
-  <Step title="Run one real payment">
-    Make a small real payment and check that your webhook marks the order as
-    paid.
-  </Step>
-</Steps>
-
-See the full [go-live checklist](/documentation/test-mode#go-live-checklist).
-
-<Note>
-  Test and live are kept separate. Payments and sub-accounts created in test
-  mode don't exist in live mode, and the reverse.
-</Note>
-
-## What's next
-
-<CardGroup cols={2}>
-  <Card
-    title="Split payments"
-    icon="arrows-split-up-and-left"
-    href="/documentation/split-payments/overview"
-  >
-    Share each payment with partners automatically.
-  </Card>
-  <Card title="Webhooks" icon="bell" href="/documentation/core/webhooks">
-    React to payments, refunds and transfers on your server.
-  </Card>
-  <Card
-    title="Payouts"
-    icon="paper-plane"
-    href="/documentation/payouts/overview"
-  >
-    Send money to Wave and Afrimoney wallets.
-  </Card>
-  <Card
-    title="Refunds"
-    icon="rotate-left"
-    href="/documentation/payment-intents/refund"
-  >
-    Return money to a customer, in full or in part, for up to 30 days.
-  </Card>
-</CardGroup>
+Submit your business documents (KYC) in the dashboard. Once they're approved, swap your `test` keys for `live` keys and make one small real payment. Follow the [go-live checklist](/documentation/test-mode#go-live-checklist).
 
 # Test mode and going live
 Source: https://docs.modempay.com/documentation/test-mode
 
 Build without moving real money, then switch on live payments with confidence.
 
-Every Modem Pay account has two separate worlds: **test** and **live**. You build and try everything in test mode. When it works, you switch your keys and go live. Your code doesn't change.
-
-## What's different in test mode
+Every account has a **test** side and a **live** side. Build in test mode, then swap your keys. Your code doesn't change.
 
 | | Test mode | Live mode |
 | --- | --- | --- |
 | Keys | `sk_test_…`, `pk_test_…` | `sk_live_…`, `pk_live_…` |
 | Money | Nothing real moves | Real payments and payouts |
-| Data | Test payments, customers, links, sub-accounts, webhooks | Live ones, completely separate |
 | Webhooks | Your test webhook URL | Your live webhook URL |
 | Needs KYC | No | Yes |
 
-The mode comes from the key. A test key only ever sees test data. A live key only ever sees live data. If you get a `404` for something you know exists, check you're using a key from the same mode.
-
-Use the **Test mode** switch in the dashboard to see your test data.
+The key decides the mode, and the two never share data. Links, customers, coupons, sub-accounts and webhooks made in test mode must be created again in live mode. If you get a `404` for something you know exists, check that your key is from the same mode.
 
 ## Try your integration
 
-<Steps>
-  <Step title="Take a test payment">
-    Follow the [Quickstart](/documentation/quickstart), or from your terminal:
+With the [Modem Pay CLI](/documentation/cli):
 
-    ```bash
-    npm install -g modem-pay-cli
-    modempay login
-    modempay transaction init --amount 100
-    ```
-  </Step>
-  <Step title="Receive webhooks on your machine">
-    ```bash
-    modempay listen --forward-url http://localhost:3000/webhook
-    ```
-    Every test event is forwarded to your local server, signed exactly as in production. See [Modem Pay CLI](/documentation/cli).
-  </Step>
-  <Step title="Test the unhappy paths">
-    Cancel a payment, close the checkout, send a webhook your server rejects. Your system should handle each one.
+```bash
+npm install -g modem-pay-cli
+modempay login
 
-    ```bash
-    modempay trigger charge.failed
-    modempay trigger charge.cancelled
-    ```
-  </Step>
-</Steps>
+# Take a test payment
+modempay transaction init --amount 100
+
+# Receive webhooks on your machine, signed as in production
+modempay listen --forward-url http://localhost:3000/webhook
+
+# Test what happens when things go wrong
+modempay trigger charge.failed
+modempay trigger charge.cancelled
+```
 
 ## Payouts in test mode
 
-Payouts made with a test key don't move real money, and they behave more simply than live payouts.
+1. Turn on **Test mode** in the dashboard, open **Balances** and click **Fund balance**. You need the Manage balance permission.
+2. Send a payout to any correctly formatted number. It's `completed` straight away, and `transfer.succeeded` goes to your test webhook.
+3. Send one to `0000000` to see a failure: a `422` with `INVALID_PAYMENT_ACCOUNT`.
 
-- **Fund your test balance first.** Turn on **Test mode** in the dashboard, open **Balances** and click **Fund balance**. The test balance is credited straight away. You need the Manage balance permission. A payout fails if the balance can't cover it.
-- **Any correctly formatted number succeeds.** The payout is `completed` straight away and `transfer.succeeded` is sent to your test webhook.
-- **`0000000` fails.** Use it as the `account_number` to get a `422` with `INVALID_PAYMENT_ACCOUNT`.
-- **Wallet numbers aren't format-checked** in test mode. Live mode checks them, so test with real-looking numbers like `7012345`.
-- **Some statuses only happen in live mode.** Daily limits, fraud review, queueing and reversals don't run in test mode, so `transfer.queued`, `transfer.flagged`, `transfer.reversed` and `transfer.cancelled` can't be produced there. Handle them in your code, then try them in a small live pilot.
+Two differences to know:
 
-The [CLI](/documentation/cli) can't trigger `transfer.*` events. Send a test payout instead.
+- **Wallet numbers aren't format-checked in test mode.** Live mode checks them, so test with real-looking numbers like `7012345`.
+- **Daily limits, fraud review, queueing and reversals only run in live mode.** You can't produce `transfer.queued`, `transfer.flagged`, `transfer.reversed` or `transfer.cancelled` in test mode, so handle them in your code and try them in a small live pilot.
+
+The CLI can't trigger `transfer.*` events. Send a test payout instead.
 
 ## Refunds in test mode
 
-Refunding a test payment works at once: the refund is `succeeded` straight away, your test balance goes down and `charge.refunded` is sent to your test webhook. The [refund rules](/documentation/payment-intents/refund) are the same as in live mode, including which networks can be refunded.
+A test refund is `succeeded` straight away and sends `charge.refunded`. The [refund rules](/documentation/payment-intents/refund) are the same as in live mode.
 
 ## Go-live checklist
 
-<AccordionGroup>
-  <Accordion title="1. Get verified (KYC)" icon="id-card">
-    Submit your business documents in the dashboard. You can't take live payments until they're approved. The dashboard shows exactly which documents are still missing.
-  </Accordion>
-  <Accordion title="2. Create live keys the safe way" icon="key">
-    Create a **restricted** live key for each system, with only the permissions it needs. Add IP allowlists for your servers, and payout limits on any key that can send money. See [API keys](/documentation/authentication).
-  </Accordion>
-  <Accordion title="3. Store keys as secrets" icon="lock">
-    Put live keys in environment variables or a secrets manager. Never in your code, your website or your mobile app.
-  </Accordion>
-  <Accordion title="4. Add your live webhook" icon="bell">
-    Add your live webhook URL in the dashboard and store its signing secret. Live and test webhooks have different secrets. Check that your endpoint [verifies signatures](/documentation/core/webhooks#verify-the-signature).
-  </Accordion>
-  <Accordion title="5. Mark orders paid from the webhook" icon="circle-check">
-    Don't rely on the customer reaching your `return_url`. People close tabs. Fulfil orders when you receive `charge.succeeded`, or after [verifying the payment](/documentation/payment-intents/management) on your server.
-  </Accordion>
-  <Accordion title="6. Use idempotency keys for payouts" icon="shield">
-    Send a unique `Idempotency-Key` with every payout so a retry can never pay twice.
-  </Accordion>
-  <Accordion title="7. Run one small real payment" icon="flag-checkered">
-    Pay yourself 10 GMD on your live site and check the order, the webhook and your balance.
-  </Accordion>
-</AccordionGroup>
-
-<Note>
-  Data never moves between modes. Payment links, customers, coupons, sub-accounts and webhooks you made in test mode need to be created again in live mode.
-</Note>
+1. **Get verified.** Submit your business documents (KYC) in the dashboard. It shows which ones are missing.
+2. **Create restricted live keys.** One per system, with only the permissions it needs, an IP allowlist, and payout limits if it can send money. See [API keys](/documentation/authentication).
+3. **Store keys as secrets.** Use environment variables or a secrets manager, never your code, website or app.
+4. **Add your live webhook.** It has its own signing secret. [Verify signatures](/documentation/core/webhooks#verify-the-signature).
+5. **Mark orders paid from the webhook,** or after [checking the payment](/documentation/payment-intents/management) on your server. Never from the `return_url`.
+6. **Send a unique `Idempotency-Key` with every payout,** so a retry can never pay twice.
+7. **Make one small real payment.** Pay yourself 10 GMD, then check the order, the webhook and your balance.
 
 # API keys
 Source: https://docs.modempay.com/documentation/authentication
@@ -541,22 +225,18 @@ How to authenticate, and how to limit what each key can do.
 
 Every request to the Modem Pay API needs a **secret key**. You create and manage keys in the dashboard under **Developers → API keys**.
 
-## Your two kinds of key
-
 | Key | Looks like | Where it goes |
 | --- | --- | --- |
-| **Secret key** | `sk_test_…` / `sk_live_…` | Your server only. Used by the SDKs and the API. |
-| **Public key** | `pk_test_…` / `pk_live_…` | Your website. Used by the pay button, checkout pop-up and HTML Checkout. |
+| **Secret key** | `sk_test_…` / `sk_live_…` | Your server only, with the SDKs and the API. |
+| **Public key** | `pk_test_…` / `pk_live_…` | Your website, with the pay button, checkout pop-up and HTML Checkout. |
 
-`test` keys only touch test data. `live` keys move real money. A test key can't see live data, and a live key can't see test data.
+`test` keys never move real money. `live` keys do. Neither can see the other's data.
 
 <Warning>
   Never put a secret key in a website, mobile app or public repository. Anyone with it can act on your account. If one leaks, [roll it](#roll-a-key) straight away.
 </Warning>
 
-<Note>
-  Modem Pay stores only a hash of each secret key. You see the full key **once**, when you create it. Save it somewhere safe, like your server's environment variables. If you lose it, roll the key to get a new one.
-</Note>
+You see a secret key **once**, when you create it, so save it somewhere safe. If you lose it, roll it to get a new one.
 
 ## Make a request
 
@@ -590,34 +270,22 @@ curl https://api.modempay.com/v1/balances \
 
 ## Full-access and restricted keys
 
-A **full-access** key can call every endpoint. That's convenient, but risky: if it leaks, someone could send payouts from your balance.
+A **full-access** key can call every endpoint. If it leaks, someone could send payouts from your balance.
 
-A **restricted** key can only do what you allow. Give each system its own restricted key with just the permissions it needs. For example, your website's checkout only needs to create payments. It never needs to send money.
+A **restricted** key can only do what you allow. Give each system its own, with just the access it needs. When you create one, you can set:
 
-When you create a restricted key in the dashboard you can set:
-
-<CardGroup cols={2}>
-  <Card title="Permissions" icon="list-check">
-    Pick exactly which resources it can read or change.
-  </Card>
-  <Card title="Expiry" icon="clock">
-    1 day, 7 days, 30 days, 90 days, 1 year, never, or a date you choose.
-  </Card>
-  <Card title="Allowed IP addresses" icon="network-wired">
-    Up to 20 IP addresses or ranges. Requests from anywhere else are refused.
-  </Card>
-  <Card title="Payout limits" icon="gauge">
-    A maximum per payout and per day, for keys that can send money.
-  </Card>
-</CardGroup>
+- **Permissions:** which resources it can read or change.
+- **Expiry:** 1, 7, 30 or 90 days, 1 year, never, or a date you choose.
+- **Allowed IP addresses:** up to 20 addresses or ranges. Requests from anywhere else are refused.
+- **Payout limits:** the most it can send per payout and per day.
 
 You can have up to **5** active full-access keys and **20** active restricted keys per account and mode.
 
-Restricted keys use the same prefixes as full-access keys: `sk_test_` and `sk_live_`. You can't tell them apart by the key itself.
+Both kinds start with `sk_`, so you can't tell them apart by the key itself.
 
 ### Permissions
 
-Each permission is a resource and an access level, like `payments:write`. A `write` permission includes `read` for the same resource.
+Written like `payments:write`. `write` includes `read` for the same resource.
 
 | Permission | `read` lets the key… | `write` lets the key… |
 | --- | --- | --- |
@@ -637,8 +305,6 @@ Each permission is a resource and an access level, like `payments:write`. A `wri
 
 ### Ready-made sets
 
-The dashboard offers three starting points:
-
 | Preset | Includes | Good for |
 | --- | --- | --- |
 | **Read only** | Every `read` permission | Reporting, accounting, dashboards |
@@ -656,28 +322,17 @@ For bulk payouts, every item counts. If a request would go over a limit, it's re
 
 ## IP allowlists
 
-There are two levels:
-
-- **Per key:** set when you create the key. Applies to that key only.
-- **Per account:** set in the dashboard. Applies to every key on that account and mode.
-
-A request must pass both. Ranges use CIDR, like `203.0.113.0/24`.
+Set them **per key** when you create it, or **per account** in the dashboard for every key on that account and mode. A request must pass both. Ranges use CIDR, like `203.0.113.0/24`.
 
 ## Roll a key
 
-Rolling replaces a key with a new one. You choose how long the old key keeps working, from 0 hours up to 7 days (24 hours by default), so you can update your servers without downtime. The new key keeps the old key's permissions.
+Rolling replaces a key with a new one that has the same permissions. The old key keeps working for as long as you choose, from 0 hours to 7 days (24 hours by default), so you can update your servers without downtime.
 
-Roll a key straight away if:
-
-- it was committed to a code repository or shared in chat;
-- someone who had it leaves your team;
-- you see requests you don't recognise in the audit log.
+Roll a key straight away if it was shared or committed to a repository, if someone who had it leaves, or if you see requests you don't recognise in the audit log.
 
 To stop a key immediately, **revoke** it instead.
 
 ## When a key is refused
-
-Errors from key checks include a `code` you can act on:
 
 | Status | `code` | What it means |
 | --- | --- | --- |
@@ -699,7 +354,7 @@ Errors from key checks include a `code` you can act on:
 ```
 
 <Tip>
-  Keys with an expiry date send `X-Key-Expires-At` (ISO 8601) and `X-Key-Days-Remaining` (whole days, rounded up) on every response. Restricted keys also send `X-Key-Restricted: true`. Alert when `X-Key-Days-Remaining` drops below your roll window so a key never expires by surprise.
+  Keys with an expiry date send `X-Key-Expires-At` (ISO 8601) and `X-Key-Days-Remaining` (whole days, rounded up) on every response. Restricted keys also send `X-Key-Restricted: true`. Set an alert on it so a key never expires by surprise.
 </Tip>
 
 # Errors
@@ -707,7 +362,7 @@ Source: https://docs.modempay.com/documentation/errors
 
 What errors look like, what each status means, and when to retry.
 
-When a request fails, Modem Pay returns an HTTP status of 400 or higher and a JSON body with a `message` you can show or log. Many errors also have a `code` your code can check.
+A failed request returns a status of 400 or higher and a JSON body with a `message`. Many errors also have a `code`.
 
 ```json
 {
@@ -717,18 +372,16 @@ When a request fails, Modem Pay returns an HTTP status of 400 or higher and a JS
 }
 ```
 
-<Tip>
-  Check `code` in your logic, not `message`. Messages are written for people and may change. Codes don't.
-</Tip>
+Check `code` in your logic, not `message`. Messages may change. Codes don't.
 
 ## Status codes
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
-| `400` | The request is missing something or has a wrong value. Validation errors list every problem in `message`, separated by commas. | Fix the request. Don't retry it unchanged. |
+| `400` | Something is missing or wrong. `message` lists every problem, separated by commas. | Fix the request. Don't retry it unchanged. |
 | `401` | No API key, or the key is wrong, revoked or expired. | Check the key. See [API keys](/documentation/authentication#when-a-key-is-refused). |
 | `403` | The key works but isn't allowed to do this, or the IP address isn't allowed. | Add the permission or IP address, or use another key. |
-| `404` | The thing you asked for doesn't exist, or belongs to another account or mode. | Check the ID, and that you're using a test key for test data and a live key for live data. |
+| `404` | It doesn't exist, or belongs to another account or mode. | Check the ID, and that your key is from the same mode. |
 | `409` | The request clashes with the current state, for example a duplicate. | Fetch the latest state before trying again. |
 | `410` | The endpoint has been removed. | Move to the endpoint named in `message`. |
 | `413` | The request body is too large. | Send less data per request. |
@@ -770,7 +423,7 @@ Refunds have their own codes, such as `refund_window_closed`. See [Refund errors
 
 ## Rate limits
 
-Requests to `/v1` are limited per business over a rolling 15-minute window. Every request counts, reads included: balance, limits, fee quotes, looking up a payout and account lookups. A bulk payout counts as one request, however many items it has. Payouts have their own, stricter limits to protect your balance.
+Requests to `/v1`, reads included, are limited per business over a rolling 15-minute window. A bulk payout counts as one request, however many people it pays. Payouts also have their own, stricter limits.
 
 When you hit a limit you get a `429`:
 
@@ -781,19 +434,17 @@ When you hit a limit you get a `429`:
 }
 ```
 
-Wait `retryAfter` seconds before trying again. Responses also carry the standard `RateLimit` headers, so you can slow down before you reach the limit.
+Wait `retryAfter` seconds before trying again. The standard `RateLimit` headers show how close you are to the limit.
 
-This `429` has no `code`. A `429` with a `code`, such as `DAILY_LIMIT_EXCEEDED`, is a payout limit, not a request limit. Either way nothing was sent.
+This `429` has no `code`. One with a `code`, such as `DAILY_LIMIT_EXCEEDED`, is a payout limit. Either way, nothing was sent.
 
-Paying many people at once? Send one [bulk payout](/documentation/payouts/bulk-payout) instead of many single requests. It counts as one request.
-
-Checkout has its own limits, to stop scripts from flooding it. If someone opens or tries to pay too many checkouts in a few minutes, they see "Too many payment attempts. Please wait a few minutes and try again." Ordinary customers don't reach it. If you create payments for many customers, do it from your server with your secret key, not from one browser.
+Checkout has its own limit to stop scripts. If you create payments for many customers, do it from your server with your secret key, not from one browser.
 
 Need a higher limit? Email [info@modempay.com](mailto:info@modempay.com) with your expected volume.
 
 ## Retries in the SDKs
 
-The SDKs retry failed requests that are likely to be temporary, such as network errors and `5xx` responses. They try up to **3 times** by default, waiting a little longer each time.
+The SDKs retry network errors and `5xx` responses up to **3 times** by default, waiting a little longer each time.
 
 <CodeGroup>
 ```javascript nodejs
@@ -806,15 +457,15 @@ modem_pay = ModemPay(api_key="sk_test_...", config={"maxRetries": 3})
 ```
 </CodeGroup>
 
-To hide the retry log lines but keep retrying, set `RETRY_LOGGING=false` in your environment.
+To hide the retry log lines, set `RETRY_LOGGING=false` in your environment.
 
 <Warning>
-  Before retrying a payout yourself, send the same `Idempotency-Key` header as the first attempt. Then a retry can never pay someone twice. See [Mobile money payouts](/documentation/payouts/mobile-money#send-a-payout).
+  If you retry a payout yourself, send the same `Idempotency-Key` as the first attempt, so it can never pay someone twice. See [Mobile money payouts](/documentation/payouts/mobile-money#send-a-payout).
 </Warning>
 
 ## Timeouts
 
-SDK requests time out after **60 seconds** by default. You can change this (in seconds):
+SDK requests time out after **60 seconds** by default. To change it, in seconds:
 
 <CodeGroup>
 ```javascript nodejs
@@ -827,44 +478,27 @@ modem_pay = ModemPay(api_key="sk_test_...", config={"timeout": 20})
 ```
 </CodeGroup>
 
-If a payment or payout request times out, don't assume it failed. Look it up by ID or reference first, or wait for the webhook.
+**A timeout doesn't mean the payment or payout failed.** Look it up by ID or reference first, or wait for the webhook.
 
 # SDKs and libraries
 Source: https://docs.modempay.com/documentation/installation
 
 Install the Modem Pay library for Node.js, Python or PHP.
 
-## Prerequisites
+## Install
 
-Before installing, make sure you have the following:
+| | Command | Needs |
+| --- | --- | --- |
+| Node.js | `npm install modem-pay` | Node.js 16 or higher |
+| Python | `pip install modempay` | Python 3.8 or higher |
+| PHP | `composer require modempay/modempay-php` | PHP 8.1 or higher |
+| CLI | `npm install -g modem-pay-cli` | Node.js 18 or higher |
 
-- [Node.js](https://nodejs.org/) (v16 or higher; the CLI needs v18)
-- [npm](https://www.npmjs.com/)
-- [Python](https://www.python.org/) (at least 3.8)
-- [PHP](https://www.php.net/) (at least 8.1)
-- [Composer](https://getcomposer.org/) (for PHP dependency management)
+There's also a [Laravel package](/laravel/quickstart), a [WooCommerce plugin](/plugins/woocommerce) and a guide to the [CLI](/documentation/cli).
 
----
+## Use it
 
-## Install the Modem Pay SDK
-To get started, install the SDK in your Node.js or Python project:
-
-<CodeGroup>
-```bash npm
-npm install modem-pay
-```
-```bash python
-pip install modempay
-```
-```bash php
-composer require modempay/modempay-php
-```
-</CodeGroup>
----
-
-## Initialize the SDK
-
-To authenticate requests, instantiate the SDK with your **Modem Pay secret API key**:
+Copy your secret key from the dashboard, under **Developers → API keys**.
 
 <CodeGroup>
 ```ts typescript
@@ -899,40 +533,17 @@ echo $payment->data->payment_link;
 </CodeGroup>
 
 <Warning>
-🔐 Never expose your secret API key on the frontend or in public repositories.
+  Use your secret key on your server only. Never put it in a website, app or public repository.
 </Warning>
 
----
-
-## Get Your API Key
-
-1. Log in to [modempay.com](https://merchant.modempay.com).
-2. Go to **Developers** → **API Keys**.
-3. Generate or copy your secret key.
-4. Use this key when initializing the SDK.
-
----
-
-## Install the Modem Pay CLI (optional)
-
-To receive test webhooks on your machine and send sample events:
-
-```bash bash
-npm install -g modem-pay-cli
-```
-
-Use `modempay listen` to test webhooks locally and `modempay trigger` to simulate events.
-
-<Tip>
-See [Modem Pay CLI](/documentation/cli) for everything it can do.
-</Tip>
+Prefer raw HTTP? Send JSON to `https://api.modempay.com/v1` with your secret key in the `Authorization` header. See [API keys](/documentation/authentication#make-a-request).
 
 # Choose an integration
 Source: https://docs.modempay.com/documentation/payments/overview
 
 Five ways to accept payments, from no code at all to full control.
 
-All five options use the same checkout, accept the same payment methods and send the same webhooks. They differ in how much you build.
+All five take the same payment methods and send the same webhooks. They differ in how much you build.
 
 |                                                         | Code needed               | Customer pays on                | Key used | Best for                                             |
 | ------------------------------------------------------- | ------------------------- | ------------------------------- | -------- | ---------------------------------------------------- |
@@ -942,38 +553,26 @@ All five options use the same checkout, accept the same payment methods and send
 | [Checkout pop-up](/documentation/payments/modem-inline) | A few lines of JavaScript | A pop-up on your page           | Public   | Shops that want to react in the browser              |
 | [Your own checkout](/documentation/payments/custom)     | Server code               | Modem Pay's page or your own UI | Secret   | Apps with a backend, split payments, saved customers |
 
-<Tip>
-  **New to Modem Pay?** Start with [Payment
-  Links](/documentation/core/payment-links) — no code, about 5 minutes. Building
-  an app with a backend? Jump to [your own
-  checkout](/documentation/payments/custom).
-</Tip>
+Not sure? Start with [payment links](/documentation/core/payment-links).
 
 ## Payment methods
 
-Customers choose how to pay at checkout. Which methods appear depends on your account and country.
+**Mobile wallets:** Wave, Afrimoney, QMoney, APS and Yonna. **Cards:** switched on per business.
 
-| Method    | Type          |
-| --------- | ------------- |
-| Wave      | Mobile wallet |
-| Afrimoney | Mobile wallet |
-| QMoney    | Mobile wallet |
-| APS       | Mobile wallet |
-| Yonna     | Mobile wallet |
-| Card      | Bank card     |
+Customers choose at checkout. What they see depends on your account and country.
 
 <Note>
-  **Cards are switched on per business.** Mobile wallets work from the start, but cards don't appear at checkout until Modem Pay turns them on for you. To ask, email [info@modempay.com](mailto:info@modempay.com). They aren't available to every type of business.
+  Cards don't appear at checkout until Modem Pay turns them on for you. To ask, email [info@modempay.com](mailto:info@modempay.com). They aren't available to every type of business.
 </Note>
 
-To list the wallets switched on for your account, call `GET /v1/payments/gateways`. See [Collection channels](/documentation/payments/collection-channels).
-
-To limit the choice for one payment, set `payment_methods` when you create it, for example `["wallet"]` to hide cards. To charge a wallet you already know without the customer choosing one, use [direct charge](/documentation/payment-intents/direct-charge).
+- **See your wallets:** call `GET /v1/payments/gateways`. See [Collection channels](/documentation/payments/collection-channels).
+- **Limit the choice for one payment:** set `payment_methods` when you create it, for example `["wallet"]` to hide cards.
+- **Charge a wallet you already know:** use [direct charge](/documentation/payment-intents/direct-charge).
 
 ## Every integration, the same rules
 
 - **Minimum amount** is 10 GMD.
-- **Whole dalasi.** Most mobile wallets don't take decimals, so every payment amount is rounded **up** to the next whole dalasi when the payment is created: `1216.58` is charged as `1217`. The rounded amount is what the customer pays and what comes back in `amount` on the payment, the transaction and webhooks. If you check the amount against your own order, round your total up first, or price in whole dalasi.
+- **Amounts are rounded up to a whole dalasi:** `1216.58` is charged as `1217`, and `1217` is what comes back in `amount` on the payment, the transaction and webhooks. Before you compare it with your own order, round your total up too.
 - **Confirm payments on your server.** Use the [webhook](/documentation/core/webhooks) or [verify the payment](/documentation/payment-intents/management). Never trust only a redirect or a browser callback.
 - **Keep secret keys on your server.** Browser options use your public key.
 

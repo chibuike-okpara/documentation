@@ -4,37 +4,20 @@ sidebarTitle: "SDKs"
 description: "Install the Modem Pay library for Node.js, Python or PHP."
 ---
 
-## Prerequisites
+## Install
 
-Before installing, make sure you have the following:
+| | Command | Needs |
+| --- | --- | --- |
+| Node.js | `npm install modem-pay` | Node.js 16 or higher |
+| Python | `pip install modempay` | Python 3.8 or higher |
+| PHP | `composer require modempay/modempay-php` | PHP 8.1 or higher |
+| CLI | `npm install -g modem-pay-cli` | Node.js 18 or higher |
 
-- [Node.js](https://nodejs.org/) (v16 or higher; the CLI needs v18)
-- [npm](https://www.npmjs.com/)
-- [Python](https://www.python.org/) (at least 3.8)
-- [PHP](https://www.php.net/) (at least 8.1)
-- [Composer](https://getcomposer.org/) (for PHP dependency management)
+There's also a [Laravel package](/laravel/quickstart), a [WooCommerce plugin](/plugins/woocommerce) and a guide to the [CLI](/documentation/cli).
 
----
+## Use it
 
-## Install the Modem Pay SDK
-To get started, install the SDK in your Node.js or Python project:
-
-<CodeGroup>
-```bash npm
-npm install modem-pay
-```
-```bash python
-pip install modempay
-```
-```bash php
-composer require modempay/modempay-php
-```
-</CodeGroup>
----
-
-## Initialize the SDK
-
-To authenticate requests, instantiate the SDK with your **Modem Pay secret API key**:
+Copy your secret key from the dashboard, under **Developers → API keys**.
 
 <CodeGroup>
 ```ts typescript
@@ -69,30 +52,7 @@ echo $payment->data->payment_link;
 </CodeGroup>
 
 <Warning>
-🔐 Never expose your secret API key on the frontend or in public repositories.
+  Use your secret key on your server only. Never put it in a website, app or public repository.
 </Warning>
 
----
-
-## Get Your API Key
-
-1. Log in to [modempay.com](https://merchant.modempay.com).
-2. Go to **Developers** → **API Keys**.
-3. Generate or copy your secret key.
-4. Use this key when initializing the SDK.
-
----
-
-## Install the Modem Pay CLI (optional)
-
-To receive test webhooks on your machine and send sample events:
-
-```bash bash
-npm install -g modem-pay-cli
-```
-
-Use `modempay listen` to test webhooks locally and `modempay trigger` to simulate events.
-
-<Tip>
-See [Modem Pay CLI](/documentation/cli) for everything it can do.
-</Tip>
+Prefer raw HTTP? Send JSON to `https://api.modempay.com/v1` with your secret key in the `Authorization` header. See [API keys](/documentation/authentication#make-a-request).
